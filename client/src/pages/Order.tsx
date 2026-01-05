@@ -17,7 +17,7 @@ export default function Order() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [modalPreviewPrice, setModalPreviewPrice] = useState(0);
+  // Removed modalPreviewPrice to fix double-charging bug
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products } = trpc.products.list.useQuery();
@@ -145,13 +145,12 @@ export default function Order() {
         onClose={() => {
           setModalOpen(false);
           setSelectedProduct(null);
-          setModalPreviewPrice(0);
         }}
         onAddToCart={(data) => {
           addToCartMutation.mutate(data);
         }}
         onPriceChange={(price) => {
-          setModalPreviewPrice(price);
+          // Removed: background price should not change during spec selection
         }}
       />
 
@@ -159,7 +158,7 @@ export default function Order() {
       {!drawerOpen && (
         <FloatingBottomBar
           itemCount={cartItemCount}
-          totalAmount={cartTotal + modalPreviewPrice}
+          totalAmount={cartTotal}
           onClick={() => setDrawerOpen(true)}
         />
       )}
@@ -268,8 +267,18 @@ function ProductModal({
   const totalPrice = unitPrice * (cartQuantity || 1);
 
   // Track initial price when modal opens or product changes
+  // Reset modal state when opening (clean slate every time)
   useEffect(() => {
     if (product && open) {
+      // Reset all selections to default
+      const defaultSize = product.sizes?.[0]?.id || null;
+      setSelectedSize(defaultSize);
+      setSelectedTemp("Cold");
+      setSelectedIce("");
+      setSelectedSugar("");
+      setSelectedToppings([]);
+      setQuantity(0);
+      
       // Calculate initial total price for this product in cart
       const initialTotal = cartQuantity > 0 ? unitPrice * cartQuantity : 0;
       setInitialPrice(initialTotal);

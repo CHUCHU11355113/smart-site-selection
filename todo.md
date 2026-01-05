@@ -537,3 +537,16 @@
 - [ ] Test complete PWA flow: add product → apply discount → click pay → verify database → see order detail
 - [x] Ensure local state calculation matches backend total_amount
 - [ ] Test on real device: click payment button → see success page → verify order in database
+
+
+## CRITICAL FIX: DOUBLE-CHARGING BUG IN PRODUCT MODAL
+- [x] Remove modalPreviewPrice mechanism from Order.tsx
+- [x] Ensure background cart price does NOT change when switching specs in modal
+- [x] Background price ONLY updates when user clicks + (add to cart)
+- [x] Add modal reset logic: restore default specs on every open
+- [x] Prohibit spec memory: each modal open must be clean slate
+- [ ] Verify modal width is 92% with floating X button
+- [ ] Test: open modal → switch to large size → background price stays same
+- [ ] Test: click add to cart → background price increases by correct amount
+- [ ] Test: close and reopen modal → all specs reset to default
+- [ ] Test: click - to reduce quantity to 0 → background price decreases correctly
