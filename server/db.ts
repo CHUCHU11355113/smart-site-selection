@@ -1,11 +1,36 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  users,
+  categories,
+  products,
+  productSizes,
+  specificationGroups,
+  specificationOptions,
+  productSpecifications,
+  orders,
+  orderItems,
+  coupons,
+  userCoupons,
+  appSettings,
+  userAddresses,
+  type Category,
+  type Product,
+  type ProductSize,
+  type SpecificationGroup,
+  type SpecificationOption,
+  type Order,
+  type OrderItem,
+  type Coupon,
+  type UserCoupon,
+  type AppSetting,
+  type UserAddress,
+} from "../drizzle/schema";
+import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -17,6 +42,8 @@ export async function getDb() {
   }
   return _db;
 }
+
+// ============= USER MANAGEMENT =============
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -56,8 +83,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       values.role = user.role;
       updateSet.role = user.role;
     } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
+      values.role = "admin";
+      updateSet.role = "admin";
     }
 
     if (!values.lastSignedIn) {
@@ -89,4 +116,290 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateUserPoints(userId: number, pointsDelta: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({ pointsBalance: sql`${users.pointsBalance} + ${pointsDelta}` })
+    .where(eq(users.id, userId));
+}
+
+// ============= CATEGORY MANAGEMENT =============
+
+export async function getAllCategories(): Promise<Category[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(categories).orderBy(categories.displayOrder);
+}
+
+export async function getCategoryById(id: number): Promise<Category | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+  return result[0];
+}
+
+// ============= PRODUCT MANAGEMENT =============
+
+export async function getAllProducts(): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(products).orderBy(products.displayOrder);
+}
+
+export async function getProductsByCategory(categoryId: number): Promise<Product[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(products)
+    .where(eq(products.categoryId, categoryId))
+    .orderBy(products.displayOrder);
+}
+
+export async function getProductById(id: number): Promise<Product | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(products).where(eq(products.id, id)).limit(1);
+  return result[0];
+}
+
+// ============= PRODUCT SIZE MANAGEMENT =============
+
+export async function getProductSizes(productId: number): Promise<ProductSize[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(productSizes)
+    .where(eq(productSizes.productId, productId))
+    .orderBy(productSizes.displayOrder);
+}
+
+export async function getProductSizeById(id: number): Promise<ProductSize | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(productSizes).where(eq(productSizes.id, id)).limit(1);
+  return result[0];
+}
+
+// ============= SPECIFICATION MANAGEMENT =============
+
+export async function getAllSpecificationGroups(): Promise<SpecificationGroup[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(specificationGroups).orderBy(specificationGroups.displayOrder);
+}
+
+export async function getSpecificationOptions(groupId: number): Promise<SpecificationOption[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(specificationOptions)
+    .where(eq(specificationOptions.groupId, groupId))
+    .orderBy(specificationOptions.displayOrder);
+}
+
+export async function getProductSpecifications(productId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const specs = await db
+    .select()
+    .from(productSpecifications)
+    .where(eq(productSpecifications.productId, productId));
+
+  const groupIds = specs.map((s) => s.specGroupId);
+  if (groupIds.length === 0) return [];
+
+  const groups = await db
+    .select()
+    .from(specificationGroups)
+    .where(sql`${specificationGroups.id} IN (${sql.join(groupIds.map((id) => sql`${id}`), sql`, `)})`);
+
+  const options = await db
+    .select()
+    .from(specificationOptions)
+    .where(sql`${specificationOptions.groupId} IN (${sql.join(groupIds.map((id) => sql`${id}`), sql`, `)})`);
+
+  return groups.map((group) => ({
+    ...group,
+    options: options.filter((opt) => opt.groupId === group.id),
+  }));
+}
+
+// ============= ORDER MANAGEMENT =============
+
+export async function createOrder(orderData: {
+  userId: number;
+  prefixId: string;
+  dailySequenceId: string;
+  totalAmount: string;
+  discountAmount?: string;
+  pointsUsed?: number;
+  deliveryMethod: "pickup" | "delivery";
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(orders).values({
+    ...orderData,
+    status: "PENDING",
+  });
+
+  return result[0].insertId;
+}
+
+export async function updateOrderStatus(
+  orderId: number,
+  status: "PENDING" | "AUTHORIZED" | "CAPTURED" | "VOIDED" | "FAILED",
+  updates?: {
+    paymentGatewayTxId?: string;
+    iikoOrderId?: string;
+  }
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(orders)
+    .set({
+      status,
+      ...updates,
+      updatedAt: new Date(),
+    })
+    .where(eq(orders.id, orderId));
+}
+
+export async function getOrderById(orderId: number): Promise<Order | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  return result[0];
+}
+
+export async function getUserOrders(userId: number): Promise<Order[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+}
+
+export async function getOrderItems(orderId: number): Promise<OrderItem[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(orderItems).where(eq(orderItems.orderId, orderId));
+}
+
+export async function createOrderItems(items: Array<{
+  orderId: number;
+  productId: number;
+  sizeId: number;
+  quantity: number;
+  unitPrice: string;
+  selectedSpecs: Record<string, any>;
+}>) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.insert(orderItems).values(items);
+}
+
+export async function getDailyOrderSequence(prefixId: string): Promise<number> {
+  const db = await getDb();
+  if (!db) return 1;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const result = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(orders)
+    .where(and(eq(orders.prefixId, prefixId), sql`DATE(${orders.createdAt}) = DATE(${today})`));
+
+  return (result[0]?.count || 0) + 1;
+}
+
+// ============= COUPON MANAGEMENT =============
+
+export async function getUserCoupons(userId: number): Promise<Array<Coupon & { isUsed: boolean }>> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: coupons.id,
+      code: coupons.code,
+      type: coupons.type,
+      value: coupons.value,
+      expiresAt: coupons.expiresAt,
+      createdAt: coupons.createdAt,
+      isUsed: userCoupons.isUsed,
+    })
+    .from(userCoupons)
+    .innerJoin(coupons, eq(userCoupons.couponId, coupons.id))
+    .where(and(eq(userCoupons.userId, userId), eq(userCoupons.isUsed, false)));
+
+  return result;
+}
+
+export async function useCoupon(userId: number, couponId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(userCoupons)
+    .set({ isUsed: true, usedAt: new Date() })
+    .where(and(eq(userCoupons.userId, userId), eq(userCoupons.couponId, couponId)));
+}
+
+// ============= APP SETTINGS =============
+
+export async function getAppSetting(key: string): Promise<string | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(appSettings).where(eq(appSettings.key, key)).limit(1);
+  return result[0]?.value;
+}
+
+export async function setAppSetting(key: string, value: string) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .insert(appSettings)
+    .values({ key, value })
+    .onDuplicateKeyUpdate({ set: { value, updatedAt: new Date() } });
+}
+
+// ============= USER ADDRESSES =============
+
+export async function getUserAddresses(userId: number): Promise<UserAddress[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(userAddresses).where(eq(userAddresses.userId, userId));
+}
