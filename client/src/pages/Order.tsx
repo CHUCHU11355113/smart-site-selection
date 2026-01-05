@@ -9,6 +9,7 @@ import { Plus, X, ShoppingCart } from "lucide-react";
 import { useLocation } from "wouter";
 import FloatingBottomBar from "@/components/FloatingBottomBar";
 import CheckoutDrawer from "@/components/CheckoutDrawer";
+import { calculateCartTotal, formatPrice, yuanToCents, centsToYuan, calculateUnitPriceCents, calculateToppingsTotalCents } from "@shared/pricing";
 
 export default function Order() {
   const { t, ml, language } = useLanguage();
@@ -17,7 +18,8 @@ export default function Order() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [modalPreviewPrice, setModalPreviewPrice] = useState(0);
+  // REMOVED: modalPreviewPrice - background total should NOT change during modal spec selection
+  // Background total only changes when user clicks "加入购物车"
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products } = trpc.products.list.useQuery();
@@ -65,24 +67,8 @@ export default function Order() {
     : products;
 
   const cartItemCount = cart?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-  const cartTotal = cart?.reduce((sum, item) => {
-    const basePrice = parseFloat(item.size?.price || "0");
-    
-    // Calculate toppings price
-    let toppingsPrice = 0;
-    if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
-      const toppingIds = item.selectedSpecs.toppings as number[];
-      toppingIds.forEach((toppingId) => {
-        const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
-        if (topping) {
-          toppingsPrice += parseFloat(topping.priceModifier || "0");
-        }
-      });
-    }
-    
-    const itemTotal = (basePrice + toppingsPrice) * item.quantity;
-    return sum + itemTotal;
-  }, 0) || 0;
+  // Use unified pricing module for cart total calculation
+  const cartTotal = cart ? calculateCartTotal(cart as any) : 0;
 
   const utils = trpc.useUtils();
 
@@ -159,21 +145,19 @@ export default function Order() {
         onClose={() => {
           setModalOpen(false);
           setSelectedProduct(null);
-          setModalPreviewPrice(0);
         }}
         onAddToCart={(data) => {
           addToCartMutation.mutate(data);
         }}
-        onPriceChange={(priceDelta) => {
-          setModalPreviewPrice(priceDelta);
-        }}
+        // REMOVED: onPriceChange - Modal should NOT affect background total
+        // Background total only changes when cart.get is invalidated after adding to cart
       />
 
       {/* Floating Bottom Bar - Hidden when checkout drawer is open */}
       {!drawerOpen && (
         <FloatingBottomBar
           itemCount={cartItemCount}
-          totalAmount={cartTotal + modalPreviewPrice}
+          totalAmount={cartTotal}
           onClick={() => setDrawerOpen(true)}
         />
       )}
@@ -271,14 +255,21 @@ function ProductModal({
   const toppingsGroup = product?.specifications?.find((g: any) => ml(g.names) === "Toppings" || g.names.en === "Toppings");
 
   const selectedSizeData = product?.sizes?.find((s: any) => s.id === selectedSize);
-  const basePrice = selectedSizeData ? parseFloat(selectedSizeData.price) : 0;
+  // Use INTEGER calculation (cents) to avoid floating point errors like 32+2.5=35
+  const basePriceCents = selectedSizeData ? yuanToCents(selectedSizeData.price) : 0;
   
-  const toppingsPrice = selectedToppings.reduce((sum, toppingId) => {
+  const toppingsPriceCents = selectedToppings.reduce((sum, toppingId) => {
     const topping = toppingsGroup?.options.find((opt: any) => opt.id === toppingId);
-    return sum + (topping ? parseFloat(topping.priceModifier) : 0);
+    return sum + (topping ? yuanToCents(topping.priceModifier) : 0);
   }, 0);
 
-  const unitPrice = basePrice + toppingsPrice;
+  // Calculate unit price in CENTS: 3200 + 250 = 3450 (not 32+2.5=35!)
+  const unitPriceCents = basePriceCents + toppingsPriceCents;
+  // For display: convert cents to yuan with 2 decimal places
+  const unitPriceDisplay = centsToYuan(unitPriceCents);
+  
+  // Legacy compatibility (yuan as number)
+  const unitPrice = unitPriceCents / 100;
   const totalPrice = unitPrice * (cartQuantity || 1);
 
   // Track initial price when modal opens or product changes
@@ -299,17 +290,8 @@ function ProductModal({
     }
   }, [product, open]);
 
-  // Notify parent component of price changes (MUST be before conditional return)
-  useEffect(() => {
-    if (onPriceChange && selectedSize && product) {
-      // Calculate current total price
-      const currentTotal = unitPrice * (cartQuantity || 1);
-      // Report the delta: new price - initial price
-      // This way cartTotal + modalPreviewPrice = correct real-time total
-      const priceDelta = currentTotal - initialPrice;
-      onPriceChange(priceDelta);
-    }
-  }, [unitPrice, cartQuantity, selectedSize, onPriceChange, product, initialPrice]);
+  // REMOVED: onPriceChange notification - Modal no longer affects background total
+  // Background total only changes when user clicks "加入购物车" and cart.get is invalidated
 
   if (!product) return null;
 
@@ -494,9 +476,9 @@ function ProductModal({
         {/* Bottom Bar: Price + Add to Cart / Quantity Controls */}
         <div className="px-3 py-2 bg-white border-t border-gray-100">
           <div className="flex items-center justify-between">
-            {/* Left: Price */}
+            {/* Left: Price - Shows real-time preview with 2 decimal places */}
             <div className="text-lg font-bold text-red-500">
-              ¥{totalPrice.toFixed(0)}
+              ¥{unitPriceDisplay}
             </div>
 
             {/* Right: Dynamic Button */}

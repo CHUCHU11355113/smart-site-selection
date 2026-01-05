@@ -9,6 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useState, useEffect } from "react";
 import CouponSelectionDialog from "@/components/CouponSelectionDialog";
+import { calculateCartTotal, formatPrice } from "@shared/pricing";
 
 interface CheckoutDrawerProps {
   isOpen: boolean;
@@ -69,25 +70,8 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
     });
   };
 
-  // Calculate subtotal (including toppings)
-  const subtotal = cart.reduce((sum, item) => {
-    const basePrice = parseFloat(item.size?.price || "0");
-    
-    // Calculate toppings price
-    let toppingsPrice = 0;
-    if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
-      const toppingIds = item.selectedSpecs.toppings as number[];
-      toppingIds.forEach((toppingId) => {
-        const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
-        if (topping) {
-          toppingsPrice += parseFloat(topping.priceModifier || "0");
-        }
-      });
-    }
-    
-    const itemTotal = (basePrice + toppingsPrice) * item.quantity;
-    return sum + itemTotal;
-  }, 0);
+  // Calculate subtotal using unified pricing module (same as backend)
+  const subtotal = calculateCartTotal(cart as any);
 
   // Calculate delivery fee (only for delivery)
   const deliveryFee = orderType === "delivery" ? 15 : 0;

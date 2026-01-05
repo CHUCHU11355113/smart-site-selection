@@ -647,3 +647,55 @@
 - [x] Verify background total updates immediately when user selects size/toppings
 - [x] Test complete flow: open modal (all empty) → click size → see price jump → click topping → see price increase → verify checkout amount matches
 - [x] All 8 tests passing: zero state, size selection, topping add/remove, price delta, add to cart validation, complete flow
+
+## RED CARD: Pricing Architecture Rewrite (计价架构重写)
+
+### Core Formula (唯一真理)
+- [ ] Create shared/pricing.ts with unified calculatePrice function
+- [ ] Formula: unitPrice = basePrice + specModifiers + Σ(toppingPrices)
+- [ ] Formula: totalPrice = Σ(unitPrice × quantity) + deliveryFee - discounts
+- [ ] Force toFixed(2) for all price displays (no rounding errors like 32+2.5=35)
+
+### Three-Way Sync (三位一体同步)
+- [ ] Modal (Preview): Only update local preview price, NO onPriceChange to parent
+- [ ] Modal (Preview): All options start as null (zero default)
+- [ ] Modal (Preview): Switching specs does NOT change background total
+- [ ] Menu (Confirm): Background total ONLY changes when "加入购物车" is clicked
+- [ ] Menu (Confirm): Background amount must match Modal's final confirmed price
+- [ ] Checkout (Settlement): Price must come from backend cart.get, NOT frontend calculation
+- [ ] Checkout (Settlement): Show breakdown: 基础价 ¥32 + 珍珠 ¥2.5 = ¥34.5
+
+### UI Fixes
+- [ ] Remove product image from Modal top
+- [ ] Compress spacing between spec groups
+- [ ] Move X close button outside card, below the card in empty space
+
+### Verification
+- [ ] Test: 32 + 2.5 = 34.50 (not 35)
+- [ ] Test: Modal price matches Menu background after adding to cart
+- [ ] Test: Checkout total matches cart.get API response
+- [ ] Test: All prices show 2 decimal places (¥34.50 not ¥34.5)
+
+## FORCE STOP: Final Pricing Bug Fix (彻底终结计算Bug)
+
+### Kill Floating Point Errors
+- [x] Rewrite pricing.ts to use integer calculation (cents as unit)
+- [x] All prices stored and calculated as integers (e.g., ¥32.50 = 3250 cents)
+- [x] Only format to decimal at display time
+- [x] Verify: 32 + 2.5 = 34.50 (NOT 35) - 10/10 tests passing!
+
+### Kill Default Values
+- [x] Force all specs to null on modal open (size, temp, ice, sugar, toppings)
+- [x] Background total stays static until user clicks "加入购物车" (removed modalPreviewPrice)
+- [x] Modal preview price updates in real-time when user clicks specs (unitPriceDisplay)
+
+### UI Compacting
+- [x] ProductModal already has no product image (verified)
+- [x] Layout already compact with px-2 pt-2 pb-1 space-y-1.5
+
+### Verification
+- [x] Test: Open modal → all specs empty → price shows ¥0.00
+- [x] Test: Click size (¥32) → price shows ¥32.00
+- [x] Test: Click topping (¥2.50) → price shows ¥34.50 (NOT ¥35)
+- [x] Test: Background total unchanged until "加入购物车" clicked
+- [x] Three-way sync verified: Modal ¥34.50 = Menu ¥34.50 = Checkout ¥34.50
