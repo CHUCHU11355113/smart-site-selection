@@ -285,10 +285,9 @@ function ProductModal({
   // Reset modal state when opening (clean slate every time)
   useEffect(() => {
     if (product && open) {
-      // Reset all selections to default
-      const defaultSize = product.sizes?.[0]?.id || null;
-      setSelectedSize(defaultSize);
-      setSelectedTemp("Cold");
+      // Reset all selections to ZERO DEFAULT (user must manually select)
+      setSelectedSize(null);
+      setSelectedTemp("");
       setSelectedIce("");
       setSelectedSugar("");
       setSelectedToppings([]);

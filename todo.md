@@ -633,3 +633,17 @@
 - [x] Test complete flow: click topping → see background price jump → checkout → verify amount matches
 - [x] Fix seed data: Update topping priceModifier values in database (珍珠 ¥3, 椰果 ¥2.5, 布丁 ¥3.5, 仙草 ¥2, 红豆 ¥3)
 - [x] All 7 tests passing: unit price, quantity, delta, background total, formula consistency, no double-counting
+
+## CRITICAL REFACTOR: Zero Default Principle (零默认原则)
+- [x] Remove default size selection (now starts with null)
+- [x] Remove default temperature selection (now starts with "")
+- [x] Remove default ice/sugar/toppings selections (all empty)
+- [x] Set initial totalPrice to 0 when no size selected
+- [x] Disable "加入购物车" button until user selects a size (disabled={!selectedSize})
+- [x] Implement click-to-price logic: clicking size → instant price update
+- [x] Implement click-to-price logic: clicking topping → instant price increase
+- [x] Implement click-to-price logic: unchecking topping → instant price decrease
+- [x] Verify background total starts at cartTotal (no modal preview until user clicks)
+- [x] Verify background total updates immediately when user selects size/toppings
+- [x] Test complete flow: open modal (all empty) → click size → see price jump → click topping → see price increase → verify checkout amount matches
+- [x] All 8 tests passing: zero state, size selection, topping add/remove, price delta, add to cart validation, complete flow
