@@ -36,7 +36,15 @@ export const appRouter = router({
   // ============= PRODUCT API =============
   products: router({
     list: publicProcedure.query(async () => {
-      return await db.getAllProducts();
+      const products = await db.getAllProducts();
+      // Enrich with sizes for each product
+      const enrichedProducts = await Promise.all(
+        products.map(async (product) => {
+          const sizes = await db.getProductSizes(product.id);
+          return { ...product, sizes };
+        })
+      );
+      return enrichedProducts;
     }),
     
     byCategory: publicProcedure
@@ -337,6 +345,84 @@ export const appRouter = router({
   coupons: router({
     list: protectedProcedure.query(async ({ ctx }) => {
       return await db.getUserCoupons(ctx.user.id);
+    }),
+  }),
+
+  // ============= ADMIN API =============
+  admin: router({    
+    // Product management
+    updateProduct: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        names: z.object({
+          zh: z.string(),
+          en: z.string(),
+          ru: z.string(),
+        }),
+        descriptions: z.object({
+          zh: z.string(),
+          en: z.string(),
+          ru: z.string(),
+        }),
+        imageUrl: z.string().optional(),
+        defaultTemperature: z.enum(["cold", "hot"]).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        
+        await db.updateProduct(input.id, {
+          names: input.names,
+          descriptions: input.descriptions,
+          imageUrl: input.imageUrl,
+          defaultTemperature: input.defaultTemperature,
+        });
+        
+        return { success: true };
+      }),
+    
+    updateProductSize: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        price: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        
+        await db.updateProductSize(input.id, { price: input.price });
+        return { success: true };
+      }),
+    
+    // Homepage promotional cards management
+    createPromoCard: protectedProcedure
+      .input(z.object({
+        title: z.object({
+          zh: z.string(),
+          en: z.string(),
+          ru: z.string(),
+        }),
+        imageUrl: z.string(),
+        linkUrl: z.string(),
+        displayOrder: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") {
+          throw new Error("Unauthorized: Admin access required");
+        }
+        
+        await db.createPromoCard(input);
+        return { success: true };
+      }),
+    
+    listPromoCards: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") {
+        throw new Error("Unauthorized: Admin access required");
+      }
+      
+      return await db.getPromoCards();
     }),
   }),
 

@@ -403,3 +403,69 @@ export async function getUserAddresses(userId: number): Promise<UserAddress[]> {
 
   return await db.select().from(userAddresses).where(eq(userAddresses.userId, userId));
 }
+
+
+// ============= ADMIN MANAGEMENT =============
+
+export async function updateProduct(
+  productId: number,
+  data: {
+    names?: { zh: string; en: string; ru: string };
+    descriptions?: { zh: string; en: string; ru: string };
+    imageUrl?: string;
+    defaultTemperature?: "cold" | "hot";
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const updateData: any = {};
+  if (data.names) updateData.names = JSON.stringify(data.names);
+  if (data.descriptions) updateData.descriptions = JSON.stringify(data.descriptions);
+  if (data.imageUrl) updateData.imageUrl = data.imageUrl;
+  if (data.defaultTemperature) updateData.defaultTemperature = data.defaultTemperature;
+
+  await db
+    .update(products)
+    .set(updateData)
+    .where(eq(products.id, productId));
+}
+
+export async function updateProductSize(
+  sizeId: number,
+  data: { price: string }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(productSizes)
+    .set({ price: data.price })
+    .where(eq(productSizes.id, sizeId));
+}
+
+export async function createPromoCard(data: {
+  title: { zh: string; en: string; ru: string };
+  imageUrl: string;
+  linkUrl: string;
+  displayOrder: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Store promo cards in app_settings table
+  const existingCards = await getAppSetting("promo_cards");
+  const cards = existingCards ? JSON.parse(existingCards) : [];
+  
+  cards.push({
+    id: Date.now(),
+    ...data,
+  });
+  
+  await setAppSetting("promo_cards", JSON.stringify(cards));
+}
+
+export async function getPromoCards() {
+  const cardsJson = await getAppSetting("promo_cards");
+  return cardsJson ? JSON.parse(cardsJson) : [];
+}

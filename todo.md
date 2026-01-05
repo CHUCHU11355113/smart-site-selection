@@ -129,3 +129,9 @@
 
 ## BUG FIX: Nested Anchor Tags
 - [x] Fix nested <a> tags error in Orders page
+
+## VERIFICATION TASKS
+- [x] Show payment pre-authorization code with VOID logic
+- [x] Demonstrate order prefix system (M for pickup, K for delivery)
+- [x] Implement admin CRUD operations for real-time product updates
+- [x] Add homepage promotional cards management in admin
