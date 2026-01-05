@@ -271,3 +271,15 @@
 - [ ] Add store information to database (address, phone, hours)
 - [ ] Add pickup time selection logic
 - [ ] Update checkout flow to focus on pickup only
+
+## PRODUCTMODAL BOTTOM BAR REFACTORING (MEITUAN REFERENCE)
+- [x] Analyze reference image to understand bottom bar design
+- [x] Refactor bottom bar layout: price on left, dynamic right side
+- [x] Implement state logic: show "加入购物车" button when quantity = 0
+- [x] Implement state logic: show - / number / + controls when quantity > 0
+- [x] Style quantity controls: yellow circular buttons with - and + symbols
+- [x] Add transparent background to bottom bar (can see through to checkout page)
+- [x] Move close button to bottom center (circular X button with transparent bg)
+- [x] Remove top-right close button
+- [x] Test: add to cart → see quantity controls → adjust quantity → see price update
+- [x] Test: transparent background shows checkout page content behind modal

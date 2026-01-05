@@ -186,9 +186,24 @@ function ProductModal({
   const [selectedIce, setSelectedIce] = useState<string>("");
   const [selectedSugar, setSelectedSugar] = useState<string>("");
   const [selectedToppings, setSelectedToppings] = useState<number[]>([]);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(0);
+
+  // Hooks must be called before any conditional returns
+  const { data: cart } = trpc.cart.get.useQuery();
+  const utils = trpc.useUtils();
+  const updateCartMutation = trpc.cart.update.useMutation({
+    onSuccess: () => {
+      utils.cart.get.invalidate();
+    },
+  });
 
   if (!product) return null;
+
+  // Check if this product is already in cart
+  const cartItem = cart?.find(
+    (item) => item.productId === product?.id && item.sizeId === selectedSize
+  );
+  const cartQuantity = cartItem?.quantity || 0;
 
   const tempGroup = product.specifications?.find((g: any) => ml(g.names) === "Temperature" || g.names.en === "Temperature");
   const iceGroup = product.specifications?.find((g: any) => ml(g.names) === "Ice Level" || g.names.en === "Ice Level");
@@ -203,7 +218,8 @@ function ProductModal({
     return sum + (topping ? parseFloat(topping.priceModifier) : 0);
   }, 0);
 
-  const totalPrice = (basePrice + toppingsPrice) * quantity;
+  const unitPrice = basePrice + toppingsPrice;
+  const totalPrice = unitPrice * (cartQuantity || 1);
 
   const handleAddToCart = () => {
     if (!selectedSize) return;
@@ -211,7 +227,7 @@ function ProductModal({
     onAddToCart({
       productId: product.id,
       sizeId: selectedSize,
-      quantity,
+      quantity: 1,
       selectedSpecs: {
         temperature: selectedTemp,
         ice: selectedIce,
@@ -221,19 +237,27 @@ function ProductModal({
     });
   };
 
+  const handleQuantityChange = (newQuantity: number) => {
+    if (!selectedSize || !cartItem) return;
+
+    updateCartMutation.mutate({
+      productId: product.id,
+      sizeId: selectedSize,
+      quantity: newQuantity,
+      selectedSpecs: cartItem.selectedSpecs,
+    });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
+        <DialogHeader className="px-6 pt-6 pb-3">
+          <DialogTitle>
             {ml(product.names)}
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-              <X className="w-5 h-5" />
-            </button>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-4 px-6">
           {/* Product Image */}
           <img
             src={product.imageUrl || "https://via.placeholder.com/300"}
@@ -371,7 +395,7 @@ function ProductModal({
           )}
 
           {/* Selected Specs Summary */}
-          {selectedSize && (
+          {selectedSize && selectedSizeData && (
             <div className="bg-gray-50 p-3 rounded-lg">
               <p className="text-sm text-gray-600">
                 <span className="font-medium">已选规格：</span>
@@ -383,36 +407,57 @@ function ProductModal({
             </div>
           )}
 
-          {/* Bottom Bar: Price + Quantity */}
-          <div className="flex items-center justify-between pt-2">
+          {/* Spacer for bottom bar */}
+          <div className="h-20"></div>
+        </div>
+
+        {/* Fixed Bottom Bar with Transparent Background */}
+        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-200 px-6 py-4">
+          <div className="flex items-center justify-between">
+            {/* Left: Price */}
             <div className="text-2xl font-bold text-red-500">
               ¥{totalPrice.toFixed(0)}
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold"
-              >
-                -
-              </button>
-              <span className="w-8 text-center font-medium">{quantity}</span>
-              <button
-                onClick={() => setQuantity(quantity + 1)}
-                className="w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold"
-              >
-                +
-              </button>
+
+            {/* Right: Dynamic Button */}
+            <div>
+              {cartQuantity === 0 ? (
+                /* Add to Cart Button */
+                <Button
+                  onClick={handleAddToCart}
+                  disabled={!selectedSize}
+                  className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-6 py-2 font-medium"
+                >
+                  {t("productModal.addToCart")}
+                </Button>
+              ) : (
+                /* Quantity Controls */
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => handleQuantityChange(cartQuantity - 1)}
+                    className="w-9 h-9 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold text-gray-900"
+                  >
+                    -
+                  </button>
+                  <span className="w-8 text-center font-medium text-lg">{cartQuantity}</span>
+                  <button
+                    onClick={() => handleQuantityChange(cartQuantity + 1)}
+                    className="w-9 h-9 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold text-gray-900"
+                  >
+                    +
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Add to Cart Button */}
-          <Button
-            onClick={handleAddToCart}
-            disabled={!selectedSize}
-            className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white py-3 text-base font-medium"
+          {/* Centered Close Button */}
+          <button
+            onClick={onClose}
+            className="absolute -top-12 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm border border-gray-300 flex items-center justify-center hover:bg-white transition-colors shadow-lg"
           >
-            {t("productModal.addToCart")} - ¥{totalPrice.toFixed(2)}
-          </Button>
+            <X className="w-5 h-5 text-gray-600" />
+          </button>
         </div>
       </DialogContent>
     </Dialog>
