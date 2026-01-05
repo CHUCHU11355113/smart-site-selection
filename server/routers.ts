@@ -176,12 +176,14 @@ export const appRouter = router({
 
           let itemPrice = parseFloat(size.price);
           
-          // Add specification price modifiers
+          // Add specification price modifiers (BACKEND RE-CALCULATION)
           if (item.selectedSpecs.toppings && Array.isArray(item.selectedSpecs.toppings)) {
             for (const toppingId of item.selectedSpecs.toppings) {
-              // toppingId is actually the option ID, we need to find its group first
-              // For now, we'll skip this validation and trust the client data
-              // In production, you'd want to validate against the spec groups
+              // Fetch the actual topping option from database
+              const toppingOption = await db.getSpecificationOptionById(toppingId);
+              if (toppingOption && toppingOption.priceModifier) {
+                itemPrice += parseFloat(toppingOption.priceModifier);
+              }
             }
           }
 

@@ -469,3 +469,30 @@ export async function getPromoCards() {
   const cardsJson = await getAppSetting("promo_cards");
   return cardsJson ? JSON.parse(cardsJson) : [];
 }
+
+export async function getSpecificationOptionById(optionId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db
+    .select()
+    .from(specificationOptions)
+    .where(eq(specificationOptions.id, optionId))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getProducts() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(products);
+}
+
+export async function getSpecificationGroups() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(specificationGroups);
+}

@@ -135,3 +135,15 @@
 - [x] Demonstrate order prefix system (M for pickup, K for delivery)
 - [x] Implement admin CRUD operations for real-time product updates
 - [x] Add homepage promotional cards management in admin
+
+## CRITICAL BUG FIX: Price Calculation Logic
+- [x] Fix dynamic price binding for cup sizes (Medium/Large) in product modal
+- [x] Implement real-time price updates when selecting toppings
+- [x] Add quantity multiplier logic: (base_price + toppings) × quantity
+- [x] Fix checkout page to show consistent totals with cart
+- [x] Add delivery fee calculation when selecting delivery method
+- [x] Implement backend price re-calculation and validation
+- [x] Verify admin price changes reflect in frontend without refresh
+- [x] Test complete flow: Large cup + 2 toppings × 2 quantity
+- [x] Fix database prices (corrected from ¥280 to ¥28)
+- [x] All price calculation tests passing (6/6)

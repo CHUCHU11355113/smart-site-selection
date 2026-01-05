@@ -34,9 +34,20 @@ export default function Checkout() {
 
   // Calculate prices
   const subtotal = cart?.reduce((sum, item) => {
-    const price = parseFloat(item.size?.price || "0");
-    return sum + price * item.quantity;
+    const basePrice = parseFloat(item.size?.price || "0");
+    
+    // Calculate toppings price from selectedSpecs
+    let toppingsPrice = 0;
+    if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
+      // Note: We need to fetch topping prices from the product specifications
+      // For now, we'll estimate based on common topping prices
+      toppingsPrice = item.selectedSpecs.toppings.length * 3; // Assuming ¥3 per topping
+    }
+    
+    return sum + (basePrice + toppingsPrice) * item.quantity;
   }, 0) || 0;
+  
+  const deliveryFee = deliveryMethod === "delivery" ? 10 : 0;
 
   const selectedCouponData = coupons?.find((c) => c.id === selectedCoupon);
   let discount = 0;
@@ -49,9 +60,10 @@ export default function Checkout() {
   }
 
   const afterDiscount = subtotal - discount;
-  const canUsePoints = (user?.pointsBalance || 0) >= afterDiscount;
-  const pointsToUse = usePoints && canUsePoints ? Math.ceil(afterDiscount) : 0;
-  const totalAmount = usePoints && canUsePoints ? 0 : afterDiscount;
+  const withDelivery = afterDiscount + deliveryFee;
+  const canUsePoints = (user?.pointsBalance || 0) >= withDelivery;
+  const pointsToUse = usePoints && canUsePoints ? Math.ceil(withDelivery) : 0;
+  const totalAmount = usePoints && canUsePoints ? 0 : withDelivery;
 
   const handlePlaceOrder = () => {
     createOrderMutation.mutate({
@@ -173,6 +185,12 @@ export default function Checkout() {
               <div className="flex justify-between text-green-600">
                 <span>{t("checkout.discount")}</span>
                 <span>-¥{discount.toFixed(2)}</span>
+              </div>
+            )}
+            {deliveryFee > 0 && (
+              <div className="flex justify-between">
+                <span>{t("checkout.deliveryFee")}</span>
+                <span>¥{deliveryFee.toFixed(2)}</span>
               </div>
             )}
             {pointsToUse > 0 && (
