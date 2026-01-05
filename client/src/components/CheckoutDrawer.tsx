@@ -69,10 +69,24 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
     });
   };
 
-  // Calculate subtotal
+  // Calculate subtotal (including toppings)
   const subtotal = cart.reduce((sum, item) => {
     const basePrice = parseFloat(item.size?.price || "0");
-    return sum + basePrice * item.quantity;
+    
+    // Calculate toppings price
+    let toppingsPrice = 0;
+    if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
+      const toppingIds = item.selectedSpecs.toppings as number[];
+      toppingIds.forEach((toppingId) => {
+        const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
+        if (topping) {
+          toppingsPrice += parseFloat(topping.priceModifier || "0");
+        }
+      });
+    }
+    
+    const itemTotal = (basePrice + toppingsPrice) * item.quantity;
+    return sum + itemTotal;
   }, 0);
 
   // Calculate delivery fee (only for delivery)
@@ -254,7 +268,20 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="font-semibold text-gray-900">¥{(parseFloat(item.size?.price || "0") * item.quantity).toFixed(0)}</p>
+                    <p className="font-semibold text-gray-900">¥{(() => {
+                      const basePrice = parseFloat(item.size?.price || "0");
+                      let toppingsPrice = 0;
+                      if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
+                        const toppingIds = item.selectedSpecs.toppings as number[];
+                        toppingIds.forEach((toppingId) => {
+                          const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
+                          if (topping) {
+                            toppingsPrice += parseFloat(topping.priceModifier || "0");
+                          }
+                        });
+                      }
+                      return ((basePrice + toppingsPrice) * item.quantity).toFixed(0);
+                    })()}</p>
                   </div>
                 </div>
               ))}

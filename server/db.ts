@@ -268,6 +268,42 @@ export async function getProductSpecifications(productId: number) {
   }));
 }
 
+export async function getProductToppings(productId: number): Promise<SpecificationOption[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Get the toppings specification group for this product
+  const specs = await db
+    .select()
+    .from(productSpecifications)
+    .where(eq(productSpecifications.productId, productId));
+
+  const groupIds = specs.map((s) => s.specGroupId);
+  if (groupIds.length === 0) return [];
+
+  // Find the toppings group by checking names field
+  const groups = await db
+    .select()
+    .from(specificationGroups)
+    .where(sql`${specificationGroups.id} IN (${sql.join(groupIds.map((id) => sql`${id}`), sql`, `)})`);
+
+  // Find toppings group by checking if names contain "小料" or "Toppings"
+  const toppingsGroup = groups.find((g) => {
+    const names = g.names as { zh: string; en: string; ru: string };
+    return names.zh === '小料' || names.en === 'Toppings' || g.selectionType === 'multiple';
+  });
+  if (!toppingsGroup) return [];
+
+  // Get all topping options for this group
+  const options = await db
+    .select()
+    .from(specificationOptions)
+    .where(eq(specificationOptions.groupId, toppingsGroup.id))
+    .orderBy(specificationOptions.displayOrder);
+
+  return options;
+}
+
 // ============= ORDER MANAGEMENT =============
 
 export async function createOrder(orderData: {

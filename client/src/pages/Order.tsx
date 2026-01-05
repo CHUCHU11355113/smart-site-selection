@@ -66,8 +66,22 @@ export default function Order() {
 
   const cartItemCount = cart?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   const cartTotal = cart?.reduce((sum, item) => {
-    const price = parseFloat(item.size?.price || "0");
-    return sum + price * item.quantity;
+    const basePrice = parseFloat(item.size?.price || "0");
+    
+    // Calculate toppings price
+    let toppingsPrice = 0;
+    if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
+      const toppingIds = item.selectedSpecs.toppings as number[];
+      toppingIds.forEach((toppingId) => {
+        const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
+        if (topping) {
+          toppingsPrice += parseFloat(topping.priceModifier || "0");
+        }
+      });
+    }
+    
+    const itemTotal = (basePrice + toppingsPrice) * item.quantity;
+    return sum + itemTotal;
   }, 0) || 0;
 
   const utils = trpc.useUtils();

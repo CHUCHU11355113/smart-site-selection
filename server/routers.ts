@@ -85,12 +85,17 @@ export const appRouter = router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const items = await cart.getCart(ctx.user.id);
       
-      // Enrich cart items with product details
+      // Enrich cart items with product details and toppings
       const enrichedItems = await Promise.all(
         items.map(async (item) => {
           const product = await db.getProductById(item.productId);
           const size = await db.getProductSizeById(item.sizeId);
-          return { ...item, product, size };
+          const toppings = await db.getProductToppings(item.productId);
+          
+          // Attach toppings to product object
+          const enrichedProduct = product ? { ...product, toppings } : product;
+          
+          return { ...item, product: enrichedProduct, size };
         })
       );
       

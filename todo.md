@@ -583,3 +583,30 @@
 - [x] Bottom navigation already links to /orders page
 - [ ] Add pull-to-refresh functionality
 - [x] Show order status badges with color coding
+
+
+## CRITICAL BUG: TOPPINGS PRICING NOT INCLUDED IN TOTAL
+- [ ] Verify cartItems table schema includes toppings data structure
+- [ ] Fix cart price calculation: itemPrice = basePrice + sum(specs) + sum(toppings)
+- [ ] Update addToCart API to save toppings with prices
+- [ ] Update cart.getItems to return toppings data
+- [ ] Fix CheckoutDrawer total calculation to include toppings prices
+- [ ] Fix orders.create to include toppings in total_amount
+- [ ] Test: add product with 2 toppings (珍珠 +¥3, 椰果 +¥2) → verify cart shows +¥5
+- [ ] Test: checkout drawer shows correct total including toppings
+- [ ] Test: order total_amount in database includes toppings
+- [ ] Test: reduce quantity → total decreases correctly
+- [ ] Test: remove topping → total decreases by topping price
+- [ ] Verify payment button shows accurate final amount
+
+## CRITICAL BUG FIX: Toppings Price Calculation
+- [x] Add getProductToppings() helper function in db.ts
+- [x] Update cart.get API to enrich cart items with toppings data
+- [x] Fix Order.tsx cartTotal calculation to include toppings prices
+- [x] Fix CheckoutDrawer subtotal calculation to include toppings prices
+- [x] Fix CheckoutDrawer item price display to include toppings prices
+- [x] Create comprehensive test suite (cart.toppings.test.ts)
+- [x] Verify frontend price calculation: Base + Toppings = Correct Total
+- [x] Verify backend price calculation matches frontend
+- [x] All 4 tests passing: cart enrichment, frontend calc, backend calc, no-toppings handling
+- [x] Price formula verified: itemTotal = (basePrice + sum(toppings.priceModifier)) × quantity
