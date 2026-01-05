@@ -155,12 +155,14 @@ export default function Order() {
         }}
       />
 
-      {/* Floating Bottom Bar */}
-      <FloatingBottomBar
-        itemCount={cartItemCount}
-        totalAmount={cartTotal + modalPreviewPrice}
-        onClick={() => setDrawerOpen(true)}
-      />
+      {/* Floating Bottom Bar - Hidden when checkout drawer is open */}
+      {!drawerOpen && (
+        <FloatingBottomBar
+          itemCount={cartItemCount}
+          totalAmount={cartTotal + modalPreviewPrice}
+          onClick={() => setDrawerOpen(true)}
+        />
+      )}
 
       {/* Checkout Drawer */}
       <CheckoutDrawer

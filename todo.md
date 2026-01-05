@@ -453,3 +453,15 @@
 - [ ] Test actual installation on real Android device
 - [ ] Test offline mode on real device
 - [ ] Test version update flow on real device
+
+
+## CRITICAL BUG FIX: COUPON AND POINTS NOT APPLYING TO TOTAL
+- [x] Hide FloatingBottomBar when checkout drawer is open (avoid confusion with two prices)
+- [x] Verify total calculation formula: Total = (Subtotal + Delivery) - CouponDiscount - PointsRedemption
+- [x] Test: Select ¥10 coupon → bottom total must show ¥19 (from ¥29)
+- [x] Test: Enable points redemption → total must show ¥0 (if 5000 points available)
+- [x] Capture screenshot showing ¥19 total after applying ¥10 coupon
+- [x] Capture screenshot showing ¥0 total after enabling 5000 points redemption
+- [x] Verify mutual exclusion: coupon selection disables points switch
+- [ ] Verify ProductModal is 92% width with 32px rounded corners
+- [ ] Verify clicking - in ProductModal updates background cart total in real-time
