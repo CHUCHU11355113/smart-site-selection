@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { PWAUpdatePrompt, PWAInstallPrompt } from "./components/PWAUpdatePrompt";
 import Home from "./pages/Home";
 import Order from "./pages/Order";
 import Mall from "./pages/Mall";
@@ -34,6 +35,8 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
+          <PWAUpdatePrompt />
+          <PWAInstallPrompt />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

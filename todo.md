@@ -429,3 +429,27 @@
 - [ ] Fix ProductModal bottom button visibility issue (button outside viewport)
 - [ ] Test complete flow: 5000 points user → activate redemption → verify price changes to ¥0
 - [x] Add delivery method switching → verify total updates (delivery fee added/removed)
+
+
+## PWA INTEGRATION (PRODUCTION-READY MOBILE APP EXPERIENCE)
+- [x] Generate high-quality app icons (192x192, 512x512, iOS sizes)
+- [x] Create manifest.json with "奶茶平台" name and standalone display mode
+- [x] Configure theme colors and background colors for splash screen
+- [x] Implement service worker with caching strategies (Cache First for static, Network First for API)
+- [x] Add offline page support for when network is unavailable
+- [x] Implement version update detection logic in service worker
+- [x] Create update notification UI: "发现新版本，点击立即体验"
+- [x] Add iOS Safari meta tags for standalone mode
+- [x] Configure Apple Touch Icons for iOS home screen
+- [x] Add Android splash screen configuration
+- [x] Fix z-index conflicts for ProductModal and CheckoutDrawer in PWA mode
+- [x] Add touch-action CSS to prevent gesture conflicts
+- [x] Test PWA installation prompt (verified in browser)
+- [x] Verify service worker registration (status: activated)
+- [x] Create user guide with "添加到主屏幕" instructions
+- [x] Generate QR code for mobile testing
+- [x] Verify manifest.json loads correctly
+- [ ] Test actual installation on real iOS device
+- [ ] Test actual installation on real Android device
+- [ ] Test offline mode on real device
+- [ ] Test version update flow on real device
