@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, X, ShoppingCart } from "lucide-react";
 import { useLocation } from "wouter";
+import FloatingBottomBar from "@/components/FloatingBottomBar";
+import CheckoutDrawer from "@/components/CheckoutDrawer";
 
 export default function Order() {
   const { t, ml, language } = useLanguage();
@@ -14,6 +16,7 @@ export default function Order() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products } = trpc.products.list.useQuery();
@@ -21,10 +24,39 @@ export default function Order() {
   
   const addToCartMutation = trpc.cart.add.useMutation({
     onSuccess: () => {
+      utils.cart.get.invalidate();
       setModalOpen(false);
       setSelectedProduct(null);
     },
   });
+
+  const updateCartMutation = trpc.cart.update.useMutation({
+    onSuccess: () => {
+      utils.cart.get.invalidate();
+    },
+  });
+
+  const handleQuantityChange = (productId: number, sizeId: number, newQuantity: number) => {
+    const cartItem = cart?.find((item) => item.productId === productId && item.sizeId === sizeId);
+    if (!cartItem) return;
+
+    if (newQuantity <= 0) {
+      // Remove item from cart
+      updateCartMutation.mutate({ 
+        productId, 
+        sizeId, 
+        quantity: 0, 
+        selectedSpecs: cartItem.selectedSpecs 
+      });
+    } else {
+      updateCartMutation.mutate({ 
+        productId, 
+        sizeId, 
+        quantity: newQuantity, 
+        selectedSpecs: cartItem.selectedSpecs 
+      });
+    }
+  };
 
   const filteredProducts = selectedCategory
     ? products?.filter((p) => p.categoryId === selectedCategory)
@@ -104,33 +136,6 @@ export default function Order() {
         </div>
       </div>
 
-      {/* Bottom Cart Bar */}
-      <div
-        className={`fixed bottom-16 left-0 right-0 h-14 flex items-center px-4 transition-colors ${
-          cartItemCount > 0
-            ? "bg-pink-500 text-white cursor-pointer"
-            : "bg-gray-300 text-gray-500"
-        }`}
-        onClick={() => cartItemCount > 0 && setLocation("/checkout")}
-      >
-        <div className="relative">
-          <ShoppingCart className="w-6 h-6" />
-          {cartItemCount > 0 && (
-            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-              {cartItemCount}
-            </span>
-          )}
-        </div>
-        <div className="flex-1 ml-4">
-          {cartItemCount > 0 ? `${t("orderPage.total")}: ¥${cartTotal.toFixed(2)}` : t("orderPage.noItems")}
-        </div>
-        {cartItemCount > 0 && (
-          <Button variant="ghost" className="text-white">
-            {t("orderPage.checkout")}
-          </Button>
-        )}
-      </div>
-
       {/* Product Selection Modal */}
       <ProductModal
         product={selectedProduct}
@@ -142,6 +147,21 @@ export default function Order() {
         onAddToCart={(data) => {
           addToCartMutation.mutate(data);
         }}
+      />
+
+      {/* Floating Bottom Bar */}
+      <FloatingBottomBar
+        itemCount={cartItemCount}
+        totalAmount={cartTotal}
+        onClick={() => setDrawerOpen(true)}
+      />
+
+      {/* Checkout Drawer */}
+      <CheckoutDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        cart={cart || []}
+        onQuantityChange={handleQuantityChange}
       />
 
       <BottomNav />

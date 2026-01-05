@@ -212,3 +212,17 @@
 - [x] Ensure tier badge shows "铂金会员 (Platinum)" with silver-white metallic gradient
 - [x] Verify real-time data sync: update DB → refresh page → verify display
 - [x] Capture screenshot showing explicit numbers and progress values
+
+## ORDER PAGE REFACTORING (BOTTOM SHEET CHECKOUT)
+- [x] Create floating bottom bar component (inactive: gray "未选择商品", active: show total)
+- [x] Implement bottom sheet drawer (2/3 screen height, 24-32px rounded corners)
+- [x] Add blur background to bottom sheet
+- [x] Add drag handle at top of bottom sheet
+- [x] Build checkout sections inside drawer: Order Items, Delivery Method, Coupons, Points, Payment Summary
+- [x] Implement points redemption disable logic for sale products in drawer
+- [x] Fix cart data sync: Order page + button → update global cart → trigger bottom bar redraw
+- [x] Fix Redis serialization bug (use Base64 encoding to avoid colon conflicts)
+- [x] Sync quantity changes: drawer quantity update → background Order page badge update
+- [x] Keep Checkout.tsx for direct navigation, add drawer for quick checkout
+- [x] Test complete flow: add item → bottom bar activates → click bar → drawer opens → see points restriction
+- [x] Capture screenshot showing drawer with disabled points switch

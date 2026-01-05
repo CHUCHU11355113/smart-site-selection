@@ -27,7 +27,8 @@ export interface CartItem {
 }
 
 function generateCartItemKey(item: Omit<CartItem, "quantity">): string {
-  return `${item.productId}:${item.sizeId}:${JSON.stringify(item.selectedSpecs)}`;
+  const specsBase64 = Buffer.from(JSON.stringify(item.selectedSpecs)).toString('base64');
+  return `${item.productId}:${item.sizeId}:${specsBase64}`;
 }
 
 export async function addToCart(userId: number, item: CartItem): Promise<void> {
@@ -101,7 +102,8 @@ export async function getCart(userId: number): Promise<CartItem[]> {
 
   for (const [itemKey, quantityStr] of Object.entries(cartData)) {
     try {
-      const [productId, sizeId, specsJson] = itemKey.split(":");
+      const [productId, sizeId, specsBase64] = itemKey.split(":");
+      const specsJson = Buffer.from(specsBase64, 'base64').toString('utf-8');
       items.push({
         productId: parseInt(productId),
         sizeId: parseInt(sizeId),
