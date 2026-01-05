@@ -396,3 +396,22 @@
 - [ ] Hide shadcn default close button (showCloseButton={false})
 - [ ] Add custom circular X button outside DialogContent
 - [ ] Position in gap between modal and background cart bar
+
+## BUG FIX: DialogContent Accessibility Error
+- [ ] Add DialogTitle to ProductModal for screen reader accessibility
+- [ ] Use VisuallyHidden component to hide the title visually
+- [ ] Test that error no longer appears in console
+
+
+## PRODUCTMODAL REFACTORING (MEITUAN COMMERCIAL-GRADE)
+- [x] Implement 92% width floating card with 32px border-radius
+- [x] Position modal at top-8% to show background cart bar
+- [x] Display all 5 spec groups (size/temp/ice/sugar/toppings) in one screen without scrolling
+- [x] Implement real-time price sync with background cart using optimistic updates
+- [x] Add dynamic button state: "Add to Cart" ↔ quantity controls (- / number / +)
+- [x] Implement auto-delete on zero: reduce to 0 removes item and reverts button
+- [x] Add floating X close button outside DialogContent (below modal)
+- [x] Fix DialogTitle accessibility error (added sr-only hidden title)
+- [x] Implement price delta calculation for accurate background price updates
+- [x] Test complete flow: add item → increase quantity → decrease quantity → verify all prices sync
+- [x] Verify background cart bar updates in real-time without closing modal

@@ -328,6 +328,9 @@ function ProductModal({
         showCloseButton={false}
         className="!top-[8%] !translate-y-0 w-[92%] !max-w-[400px] !rounded-[32px] shadow-2xl !p-0 !gap-0 overflow-hidden"
       >
+        {/* Hidden DialogTitle for Accessibility */}
+        <DialogTitle className="sr-only">{ml(product.names)}</DialogTitle>
+        
         {/* Product Title */}
         <div className="px-3 pt-3 pb-1">
           <h2 className="text-base font-bold text-gray-900">{ml(product.names)}</h2>
