@@ -20,13 +20,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Edit, Trash } from "lucide-react";
+import { Plus, Edit, Trash, Languages } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Admin() {
   const { user } = useAuth();
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [previewProduct, setPreviewProduct] = useState<any>(null);
+  const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
 
   const { data: products, refetch } = trpc.products.list.useQuery();
   const { data: categories } = trpc.categories.list.useQuery();
@@ -91,6 +93,66 @@ export default function Admin() {
               />
             </DialogContent>
           </Dialog>
+
+          {/* Multi-Language Preview Dialog */}
+          <Dialog open={previewDialogOpen} onOpenChange={setPreviewDialogOpen}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Multi-Language Preview</DialogTitle>
+              </DialogHeader>
+              {previewProduct && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Chinese */}
+                  <div className="border rounded-lg p-4">
+                    <h3 className="text-lg font-bold mb-2 text-center">中文 (Chinese)</h3>
+                    <img
+                      src={previewProduct.imageUrl || "https://via.placeholder.com/300"}
+                      alt={previewProduct.names.zh}
+                      className="w-full h-40 object-cover rounded-lg mb-3"
+                    />
+                    <h4 className="font-semibold text-base mb-2 text-safe">
+                      {previewProduct.names.zh || "(未设置)"}
+                    </h4>
+                    <p className="text-sm text-gray-600 text-safe">
+                      {previewProduct.descriptions.zh || "(未设置)"}
+                    </p>
+                  </div>
+
+                  {/* English */}
+                  <div className="border rounded-lg p-4">
+                    <h3 className="text-lg font-bold mb-2 text-center">English</h3>
+                    <img
+                      src={previewProduct.imageUrl || "https://via.placeholder.com/300"}
+                      alt={previewProduct.names.en}
+                      className="w-full h-40 object-cover rounded-lg mb-3"
+                    />
+                    <h4 className="font-semibold text-base mb-2 text-safe">
+                      {previewProduct.names.en || "(Not set)"}
+                    </h4>
+                    <p className="text-sm text-gray-600 text-safe">
+                      {previewProduct.descriptions.en || "(Not set)"}
+                    </p>
+                  </div>
+
+                  {/* Russian */}
+                  <div className="border rounded-lg p-4">
+                    <h3 className="text-lg font-bold mb-2 text-center">Русский (Russian)</h3>
+                    <img
+                      src={previewProduct.imageUrl || "https://via.placeholder.com/300"}
+                      alt={previewProduct.names.ru}
+                      className="w-full h-40 object-cover rounded-lg mb-3"
+                    />
+                    <h4 className="font-semibold text-base mb-2 text-safe">
+                      {previewProduct.names.ru || "(Не установлено)"}
+                    </h4>
+                    <p className="text-sm text-gray-600 text-safe">
+                      {previewProduct.descriptions.ru || "(Не установлено)"}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -101,10 +163,20 @@ export default function Admin() {
                 alt={product.names.en}
                 className="w-full h-48 object-cover rounded-lg mb-4"
               />
-              <h3 className="font-semibold text-lg mb-2">{product.names.en}</h3>
-              <p className="text-sm text-gray-600 mb-2">{product.descriptions.en}</p>
+              <h3 className="font-semibold text-lg mb-2 text-ellipsis-safe">{product.names.en}</h3>
+              <p className="text-sm text-gray-600 mb-2 text-ellipsis-2">{product.descriptions.en}</p>
               <p className="text-sm text-gray-500 mb-4">Stock Type: {product.stockType}</p>
               <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setPreviewProduct(product);
+                    setPreviewDialogOpen(true);
+                  }}
+                >
+                  <Languages className="w-4 h-4" />
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
