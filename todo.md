@@ -247,3 +247,27 @@
 - [x] Update colors: red price, yellow checkout button, red badge
 - [x] Test updated design with products in cart
 - [x] Capture screenshot of Meituan-style bottom bar
+
+## MEITUAN-STYLE UI REDESIGN
+### Product Details Modal (参考图1)
+- [ ] Simplify product customization UI with white card design
+- [ ] Add orange border to highlight selected options
+- [ ] Show selected specs summary at bottom: "已选规格：中杯、标准冰、标准糖"
+- [ ] Move price to bottom-left, quantity buttons to bottom-right
+- [ ] Use yellow +/- buttons for quantity adjustment
+
+### Checkout Drawer (参考图2-3)
+- [x] Change from center modal to full-screen bottom drawer
+- [x] Add top tab switcher: "外卖配送" / "到店自取" (both tabs implemented)
+- [x] Add store info section: address, distance, pickup time, phone
+- [x] Show product list with thumbnails and spec descriptions
+- [x] Add coupon section: "美团红包" and "商家代金券"
+- [x] Add points redemption section
+- [x] Add bottom total bar with yellow "提交订单" button
+- [x] Implement tab-based delivery/pickup switching
+- [x] Show delivery address in delivery mode with ¥15 fee
+
+### Data Requirements
+- [ ] Add store information to database (address, phone, hours)
+- [ ] Add pickup time selection logic
+- [ ] Update checkout flow to focus on pickup only

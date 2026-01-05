@@ -243,19 +243,20 @@ function ProductModal({
 
           {/* Cup Size */}
           <div>
-            <h3 className="font-medium mb-2">{t("productModal.cupSize")}</h3>
-            <div className="flex gap-2">
+            <h3 className="font-semibold text-lg mb-3">{t("productModal.cupSize")}</h3>
+            <div className="flex gap-3">
               {product.sizes?.map((size: any) => (
                 <button
                   key={size.id}
                   onClick={() => setSelectedSize(size.id)}
-                  className={`flex-1 py-2 px-4 rounded-full border transition-colors ${
+                  className={`flex-1 py-3 px-4 rounded-lg border-2 transition-colors ${
                     selectedSize === size.id
-                      ? "bg-pink-500 text-white border-pink-500"
-                      : "border-gray-300 text-gray-700"
+                      ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                      : "border-gray-200 text-gray-700 bg-gray-50"
                   }`}
                 >
-                  {ml(size.names)} ¥{size.price}
+                  <div className="text-sm">{ml(size.names)}</div>
+                  <div className="text-red-500 font-semibold">¥{size.price}</div>
                 </button>
               ))}
             </div>
@@ -264,16 +265,16 @@ function ProductModal({
           {/* Temperature */}
           {tempGroup && (
             <div>
-              <h3 className="font-medium mb-2">{t("productModal.temperature")}</h3>
-              <div className="flex gap-2">
+              <h3 className="font-semibold text-lg mb-3">{t("productModal.temperature")}</h3>
+              <div className="flex gap-3">
                 {tempGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedTemp(ml(opt.names))}
-                    className={`flex-1 py-2 px-4 rounded-full border transition-colors ${
+                    className={`flex-1 py-3 px-4 rounded-lg border-2 transition-colors ${
                       selectedTemp === ml(opt.names)
-                        ? "bg-pink-500 text-white border-pink-500"
-                        : "border-gray-300 text-gray-700"
+                        ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                        : "border-gray-200 text-gray-700 bg-gray-50"
                     }`}
                   >
                     {ml(opt.names)}
@@ -286,16 +287,16 @@ function ProductModal({
           {/* Ice Level (only if Cold) */}
           {iceGroup && selectedTemp === "Cold" && (
             <div>
-              <h3 className="font-medium mb-2">{t("productModal.iceLevel")}</h3>
-              <div className="flex gap-2">
+              <h3 className="font-semibold text-lg mb-3">{t("productModal.iceLevel")}</h3>
+              <div className="grid grid-cols-3 gap-3">
                 {iceGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedIce(ml(opt.names))}
-                    className={`flex-1 py-2 px-4 rounded-full border transition-colors text-sm ${
+                    className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
                       selectedIce === ml(opt.names)
-                        ? "bg-pink-500 text-white border-pink-500"
-                        : "border-gray-300 text-gray-700"
+                        ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                        : "border-gray-200 text-gray-700 bg-gray-50"
                     }`}
                   >
                     {ml(opt.names)}
@@ -308,16 +309,16 @@ function ProductModal({
           {/* Sugar Level */}
           {sugarGroup && (
             <div>
-              <h3 className="font-medium mb-2">{t("productModal.sugarLevel")}</h3>
-              <div className="flex gap-2 flex-wrap">
+              <h3 className="font-semibold text-lg mb-3">{t("productModal.sugarLevel")}</h3>
+              <div className="grid grid-cols-3 gap-3">
                 {sugarGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedSugar(ml(opt.names))}
-                    className={`py-2 px-4 rounded-full border transition-colors text-sm ${
+                    className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
                       selectedSugar === ml(opt.names)
-                        ? "bg-pink-500 text-white border-pink-500"
-                        : "border-gray-300 text-gray-700"
+                        ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                        : "border-gray-200 text-gray-700 bg-gray-50"
                     }`}
                   >
                     {ml(opt.names)}
@@ -330,8 +331,8 @@ function ProductModal({
           {/* Toppings */}
           {toppingsGroup && (
             <div>
-              <h3 className="font-medium mb-2">{t("productModal.toppings")}</h3>
-              <div className="flex gap-2 flex-wrap">
+              <h3 className="font-semibold text-lg mb-3">{t("productModal.toppings")}</h3>
+              <div className="grid grid-cols-2 gap-3">
                 {toppingsGroup.options.map((opt: any) => {
                   const isNone = ml(opt.names) === "None" || ml(opt.names) === "无" || ml(opt.names) === "Без добавок";
                   const isSelected = isNone
@@ -352,14 +353,16 @@ function ProductModal({
                           );
                         }
                       }}
-                      className={`py-2 px-4 rounded-full border transition-colors text-sm ${
+                      className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
                         isSelected
-                          ? "bg-pink-500 text-white border-pink-500"
-                          : "border-gray-300 text-gray-700"
+                          ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                          : "border-gray-200 text-gray-700 bg-gray-50"
                       }`}
                     >
                       {ml(opt.names)}
-                      {!isNone && parseFloat(opt.priceModifier) > 0 && ` +¥${opt.priceModifier}`}
+                      {!isNone && parseFloat(opt.priceModifier) > 0 && (
+                        <span className="text-red-500 ml-1">+¥{opt.priceModifier}</span>
+                      )}
                     </button>
                   );
                 })}
@@ -367,20 +370,35 @@ function ProductModal({
             </div>
           )}
 
-          {/* Quantity */}
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium">{t("productModal.quantity")}</h3>
+          {/* Selected Specs Summary */}
+          {selectedSize && (
+            <div className="bg-gray-50 p-3 rounded-lg">
+              <p className="text-sm text-gray-600">
+                <span className="font-medium">已选规格：</span>
+                {ml(selectedSizeData.names)}
+                {selectedTemp && `, ${selectedTemp}`}
+                {selectedIce && `, ${selectedIce}`}
+                {selectedSugar && `, ${selectedSugar}`}
+              </p>
+            </div>
+          )}
+
+          {/* Bottom Bar: Price + Quantity */}
+          <div className="flex items-center justify-between pt-2">
+            <div className="text-2xl font-bold text-red-500">
+              ¥{totalPrice.toFixed(0)}
+            </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center"
+                className="w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold"
               >
                 -
               </button>
-              <span className="w-8 text-center">{quantity}</span>
+              <span className="w-8 text-center font-medium">{quantity}</span>
               <button
                 onClick={() => setQuantity(quantity + 1)}
-                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center"
+                className="w-10 h-10 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold"
               >
                 +
               </button>
@@ -391,7 +409,7 @@ function ProductModal({
           <Button
             onClick={handleAddToCart}
             disabled={!selectedSize}
-            className="w-full bg-pink-500 hover:bg-pink-600 text-white"
+            className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white py-3 text-base font-medium"
           >
             {t("productModal.addToCart")} - ¥{totalPrice.toFixed(2)}
           </Button>

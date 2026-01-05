@@ -1,4 +1,4 @@
-import { X, Minus, Plus, MapPin, Tag, Star } from "lucide-react";
+import { X, Minus, Plus, MapPin, Tag, Star, Store, Clock, Phone } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,9 +24,9 @@ interface CheckoutDrawerProps {
 }
 
 export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange }: CheckoutDrawerProps) {
-  const { t } = useLanguage();
+  const { t, ml } = useLanguage();
   const { user } = useAuth();
-  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
+  const [orderType, setOrderType] = useState<"pickup" | "delivery">("pickup");
   const [selectedCoupon, setSelectedCoupon] = useState<number | null>(null);
   const [usePoints, setUsePoints] = useState(false);
 
@@ -38,8 +38,8 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
     return sum + basePrice * item.quantity;
   }, 0);
 
-  // Calculate delivery fee
-  const deliveryFee = deliveryMethod === "delivery" ? 10 : 0;
+  // Calculate delivery fee (only for delivery)
+  const deliveryFee = orderType === "delivery" ? 15 : 0;
 
   // Calculate discount from coupon
   let discount = 0;
@@ -79,112 +79,172 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
     <>
       {/* Backdrop with Blur */}
       <div 
-        className="fixed inset-0 bg-black/30 backdrop-blur-md z-40 transition-opacity duration-300 flex items-center justify-center"
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300"
         onClick={onClose}
       >
-        {/* Center Modal (70% height) */}
+        {/* Full-Screen Bottom Sheet */}
         <div 
-          className="bg-white rounded-3xl shadow-2xl w-[90%] max-w-2xl h-[70vh] flex flex-col"
+          className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[90vh] flex flex-col"
           style={{
-            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.3)",
+            boxShadow: "0 -10px 40px rgba(0, 0, 0, 0.15)",
           }}
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Drag Handle */}
+          <div className="flex justify-center pt-3 pb-2">
+            <div className="w-10 h-1 bg-gray-300 rounded-full"></div>
+          </div>
 
-          {/* Header */}
-          <div className="flex items-center justify-between px-6 py-3 border-b">
-            <h2 className="text-xl font-bold">{t("checkout.title")}</h2>
-            <button 
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          {/* Header with Tab Switcher */}
+          <div className="px-6 py-3 border-b">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-xl font-bold">{t("checkout.title")}</h2>
+              <button 
+                onClick={onClose}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Tab Switcher */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => setOrderType("delivery")}
+                className={`flex-1 py-2.5 px-4 rounded-lg font-medium transition-all ${
+                  orderType === "delivery"
+                    ? "bg-orange-500 text-white shadow-md"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                🚚 {t("checkout.delivery")}
+              </button>
+              <button
+                onClick={() => setOrderType("pickup")}
+                className={`flex-1 py-2.5 px-4 rounded-lg font-medium transition-all ${
+                  orderType === "pickup"
+                    ? "bg-orange-500 text-white shadow-md"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                🏪 {t("checkout.pickup")}
+              </button>
+            </div>
           </div>
 
           {/* Scrollable Content Area */}
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-            {/* Order Items */}
-            <Card className="p-4">
-              <h3 className="font-semibold mb-3">{t("checkout.orderItems")}</h3>
-              <div className="space-y-3">
-                {cart.map((item, index) => (
-                  <div key={index} className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <p className="font-medium">
-                        {item.product?.names?.zh || "Unknown Product"}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        ({item.size?.names?.zh || "Unknown Size"}, {item.selectedSpecs.temperature || "Cold"})
-                      </p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <button
-                          onClick={() => onQuantityChange(item.productId, item.sizeId, item.quantity - 1)}
-                          className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
-                        >
-                          <Minus className="w-4 h-4" />
-                        </button>
-                        <span className="text-sm font-medium w-8 text-center">{item.quantity}</span>
-                        <button
-                          onClick={() => onQuantityChange(item.productId, item.sizeId, item.quantity + 1)}
-                          className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center hover:bg-pink-600"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold">¥{parseFloat(item.size?.price || "0").toFixed(2)}</p>
-                      <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
+            {/* Store Info (Pickup Only) */}
+            {orderType === "pickup" && (
+              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <Store className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900">奶茶店 - 市中心旗舰店</h3>
+                    <p className="text-sm text-gray-600 mt-1">📍 莫斯科市中心大街123号</p>
+                    <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        预计15分钟
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-4 h-4" />
+                        +7 495 123-4567
+                      </span>
                     </div>
                   </div>
-                ))}
+                </div>
               </div>
-              <div className="mt-3 pt-3 border-t flex justify-between font-semibold">
-                <span>{t("checkout.subtotal")}:</span>
-                <span>¥{subtotal.toFixed(2)}</span>
-              </div>
-            </Card>
+            )}
 
-            {/* Delivery Method */}
-            <Card className="p-4">
-              <h3 className="font-semibold mb-3">{t("checkout.deliveryMethod")}</h3>
-              <RadioGroup value={deliveryMethod} onValueChange={(v) => setDeliveryMethod(v as "pickup" | "delivery")}>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                  <RadioGroupItem value="delivery" id="delivery" />
-                  <Label htmlFor="delivery" className="flex-1 cursor-pointer">
-                    {t("checkout.delivery")} +¥15
-                  </Label>
+            {/* Delivery Address (Delivery Only) */}
+            {orderType === "delivery" && (
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900">配送地址</h3>
+                    <p className="text-sm text-gray-600 mt-1">莫斯科市中心大街456号</p>
+                    <p className="text-xs text-gray-500 mt-1">预计30-45分钟送达 | 配送费 ¥15</p>
+                  </div>
+                  <button className="text-sm text-blue-600 font-medium hover:underline">
+                    修改
+                  </button>
                 </div>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer mt-2">
-                  <RadioGroupItem value="pickup" id="pickup" />
-                  <Label htmlFor="pickup" className="flex-1 cursor-pointer">
-                    {t("checkout.pickup")}
-                  </Label>
-                </div>
-              </RadioGroup>
-            </Card>
-
-            {/* Coupons */}
-            <Card className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-5 h-5 text-pink-500" />
-                  <h3 className="font-semibold">{t("checkout.coupons")}</h3>
-                </div>
-                <span className="text-sm text-gray-500">
-                  {coupons?.filter((c) => !c.isUsed).length || 0} {t("checkout.available")}
-                </span>
               </div>
-            </Card>
+            )}
+
+            {/* Order Items List */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-gray-900">{t("checkout.orderItems")}</h3>
+              {cart.map((item, index) => (
+                <div key={index} className="flex items-start gap-3 py-3 border-b last:border-b-0">
+                  <img
+                    src={item.product?.imageUrl || "https://via.placeholder.com/60"}
+                    alt={ml(item.product?.names)}
+                    className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-gray-900 truncate">
+                      {ml(item.product?.names)}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {ml(item.size?.names)} | {item.selectedSpecs.temperature || "冷"}
+                      {item.selectedSpecs.ice && ` | ${item.selectedSpecs.ice}`}
+                      {item.selectedSpecs.sugar && ` | ${item.selectedSpecs.sugar}`}
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <button
+                        onClick={() => onQuantityChange(item.productId, item.sizeId, item.quantity - 1)}
+                        className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center hover:bg-gray-300"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="text-sm font-medium w-6 text-center">{item.quantity}</span>
+                      <button
+                        onClick={() => onQuantityChange(item.productId, item.sizeId, item.quantity + 1)}
+                        className="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-semibold text-gray-900">¥{(parseFloat(item.size?.price || "0") * item.quantity).toFixed(0)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Coupons Section */}
+            <div 
+              className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:border-orange-300 cursor-pointer transition-colors"
+              onClick={() => {
+                // TODO: Open coupon selection modal
+                alert("Coupon selection coming soon!");
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <Tag className="w-5 h-5 text-orange-500" />
+                <div>
+                  <h3 className="font-medium text-gray-900">{t("checkout.coupons")}</h3>
+                  <p className="text-xs text-gray-500">
+                    {coupons?.filter((c) => !c.isUsed).length || 0} {t("checkout.available")}
+                  </p>
+                </div>
+              </div>
+              <div className="text-sm text-orange-600 font-medium">
+                {selectedCoupon ? `-¥${discount.toFixed(0)}` : "选择"}
+              </div>
+            </div>
 
             {/* Points Redemption */}
-            <Card className={`p-4 ${pointsRestricted ? "bg-gray-50" : ""}`}>
+            <div className={`p-4 border rounded-xl ${pointsRestricted ? "bg-gray-50 border-gray-200" : "bg-white border-gray-200"}`}>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <Star className={`w-5 h-5 ${pointsRestricted ? "text-gray-400" : "text-yellow-500"}`} />
                   <div>
-                    <h3 className={`font-semibold ${pointsRestricted ? "text-gray-500" : ""}`}>
+                    <h3 className={`font-medium ${pointsRestricted ? "text-gray-500" : "text-gray-900"}`}>
                       {t("checkout.pointsRedemption")}
                     </h3>
                     <p className="text-xs text-gray-500">
@@ -192,16 +252,11 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {pointsRestricted && (
-                    <span className="text-xs text-orange-600 font-medium">DISABLED</span>
-                  )}
-                  <Switch
-                    checked={usePoints}
-                    onCheckedChange={setUsePoints}
-                    disabled={!canUsePoints || pointsRestricted}
-                  />
-                </div>
+                <Switch
+                  checked={usePoints}
+                  onCheckedChange={setUsePoints}
+                  disabled={!canUsePoints || pointsRestricted}
+                />
               </div>
               {pointsRestricted && (
                 <div className="mt-2 p-2 bg-orange-50 border border-orange-200 rounded text-xs text-orange-700">
@@ -209,56 +264,49 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                   {hasSpecialProducts && "⚠️ " + t("checkout.pointsRestrictedSale")}
                 </div>
               )}
-              {!pointsRestricted && canUsePoints && user && user.pointsBalance < (subtotal + deliveryFee - discount) && (
-                <div className="mt-2 p-2 bg-orange-50 border border-orange-200 rounded text-xs text-orange-700">
-                  {t("checkout.insufficientPoints")} ({t("checkout.need")} {Math.ceil(subtotal + deliveryFee - discount)})
-                </div>
-              )}
-            </Card>
+            </div>
 
             {/* Payment Summary */}
-            <Card className="p-4 bg-gray-50">
-              <h3 className="font-semibold mb-3">{t("checkout.paymentSummary")}</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">{t("checkout.subtotal")}:</span>
-                  <span>¥{subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">{t("checkout.delivery")}:</span>
-                  <span>¥{deliveryFee.toFixed(2)}</span>
-                </div>
-                {discount > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>{t("checkout.discount")}:</span>
-                    <span>-¥{discount.toFixed(2)}</span>
-                  </div>
-                )}
-                {pointsDeduction > 0 && (
-                  <div className="flex justify-between text-pink-600">
-                    <span>{t("checkout.points")}:</span>
-                    <span>-¥{pointsDeduction.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="pt-2 border-t flex justify-between text-lg font-bold">
-                  <span>{t("checkout.total")}:</span>
-                  <span className="text-pink-600">¥{total.toFixed(2)}</span>
-                </div>
+            <div className="bg-gray-50 rounded-xl p-4 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">{t("checkout.subtotal")}</span>
+                <span className="text-gray-900">¥{subtotal.toFixed(0)}</span>
               </div>
-            </Card>
-
+              {deliveryFee > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">{t("checkout.delivery")}</span>
+                  <span className="text-gray-900">¥{deliveryFee.toFixed(0)}</span>
+                </div>
+              )}
+              {discount > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>{t("checkout.discount")}</span>
+                  <span>-¥{discount.toFixed(0)}</span>
+                </div>
+              )}
+              {pointsDeduction > 0 && (
+                <div className="flex justify-between text-sm text-orange-600">
+                  <span>{t("checkout.points")}</span>
+                  <span>-¥{pointsDeduction.toFixed(0)}</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Fixed Bottom: Place Order Button */}
-          <div className="border-t px-6 py-4 bg-white rounded-b-3xl">
+          {/* Fixed Bottom: Total + Place Order Button */}
+          <div className="border-t px-6 py-4 bg-white">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-gray-600">{t("checkout.total")}:</span>
+              <span className="text-2xl font-bold text-orange-600">¥{total.toFixed(0)}</span>
+            </div>
             <Button 
-              className="w-full h-14 text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 shadow-lg"
+              className="w-full h-12 text-base font-bold bg-yellow-400 hover:bg-yellow-500 text-gray-900 shadow-lg"
               onClick={() => {
                 // TODO: Implement order placement
                 alert("Order placement coming soon!");
               }}
             >
-              {t("checkout.placeOrder")} - ¥{total.toFixed(2)}
+              {t("checkout.placeOrder")}
             </Button>
           </div>
         </div>
