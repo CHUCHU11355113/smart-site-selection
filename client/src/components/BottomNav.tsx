@@ -22,21 +22,23 @@ export default function BottomNav() {
           const isActive = location === item.path;
           
           return (
-            <Link key={item.path} href={item.path}>
-              <a className="flex flex-col items-center justify-center gap-1 min-w-[60px]">
-                <Icon
-                  className={`w-6 h-6 transition-colors ${
-                    isActive ? "text-pink-500" : "text-gray-600"
-                  }`}
-                />
-                <span
-                  className={`text-xs transition-colors ${
-                    isActive ? "text-pink-500 font-medium" : "text-gray-600"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </a>
+            <Link
+              key={item.path}
+              href={item.path}
+              className="flex flex-col items-center justify-center gap-1 min-w-[60px]"
+            >
+              <Icon
+                className={`w-6 h-6 transition-colors ${
+                  isActive ? "text-pink-500" : "text-gray-600"
+                }`}
+              />
+              <span
+                className={`text-xs transition-colors ${
+                  isActive ? "text-pink-500 font-medium" : "text-gray-600"
+                }`}
+              >
+                {item.label}
+              </span>
             </Link>
           );
         })}

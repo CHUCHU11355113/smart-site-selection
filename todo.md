@@ -126,3 +126,6 @@
 - [x] Fix language switcher to work WITHOUT page reload
 - [x] Add prominent language switcher button visible on all pages
 - [x] Test real-time language switching across all UI elements
+
+## BUG FIX: Nested Anchor Tags
+- [x] Fix nested <a> tags error in Orders page
