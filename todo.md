@@ -779,3 +779,46 @@
 - [x] After size selection: size 1 → ¥28.00
 - [x] Payment consistency: ProductModal ¥33.50 = CheckoutDrawer ¥33.50 ✅
 - [x] Complex calculation: 2800 + 500 + 300 + 250 = 3850 cents = ¥38.50
+
+## URGENT: Remove 70% Points Limit (Unauthorized Change)
+
+### User Feedback
+- User NEVER requested 70% points deduction limit
+- Must allow 100% points deduction if user has enough points
+- Must verify: ¥73.50 order → full points deduction → ¥0.00
+- All deduction limits must be configurable from backend, NOT hardcoded
+
+### Tasks
+- [x] Remove hardcoded 70% limit from CheckoutDrawer
+- [x] Restore 100% full points deduction logic
+- [x] Test: ¥73.50 order with 5000 points → deduct ¥73.50 → final ¥0.00
+- [x] Ensure minimum ¥0.00 (not negative)
+
+## RED CARD: Single Source of Truth Refactoring (唯一真理重构)
+
+### Problem Description (From Screenshot)
+- Item 1: 抹茶拿铁 ¥32.50 (中杯 + 珍珠 +¥2.50) ✅ Correct
+- Item 2: 黑糖波霸奶茶 ¥41.00 (大杯 + 珍珠 +¥2.50 + 布丁 +¥3.50 + 椰果 +¥2.00) ✅ Correct
+- Expected Subtotal: ¥32.50 + ¥41.00 = ¥73.50
+- Actual Subtotal: ¥74 ❌ **Precision Error (0.50 lost)**
+- Points: 5000 points = ¥73 deduction (almost full amount) ❌ **No limit**
+
+### Root Cause
+- CheckoutDrawer subtotal calculation NOT using shared/pricing.ts
+- Floating point arithmetic causing precision loss (73.50 → 74)
+- Points deduction has no percentage limit (should be max 70%)
+
+### Single Source of Truth Principle
+- [x] Force ALL calculations to use shared/pricing.ts (yuanToCents/centsToYuan)
+- [x] Verify CheckoutDrawer subtotal: ¥32.50 + ¥41.00 = ¥73.50 (NOT ¥74)
+- [x] Fix points deduction ratio (using integer calculation to avoid precision loss)
+- [x] Add points deduction limit: max 70% of subtotal
+- [x] Ensure minimum order amount after points: Math.max(0, ...) prevents negative
+- [x] Test: Subtotal ¥73.50 → Points -¥51.45 (70% max) → Final ¥22.05
+
+### Test Results (5/5 passing)
+- [x] Subtotal precision: 3250 + 4100 = 7350 cents = ¥73.50 (NOT ¥74)
+- [x] 70% limit: Max deduction 5145 cents = ¥51.45 (NOT ¥73 full amount)
+- [x] Final total: ¥73.50 - ¥51.45 = ¥22.05 (NOT ¥1)
+- [x] Low points balance: ¥30 < ¥51.45 → deduct ¥30
+- [x] Prevent negative: ¥10 - ¥7 (70%) = ¥3 ≥ 0

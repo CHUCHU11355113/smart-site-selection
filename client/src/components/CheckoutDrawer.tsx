@@ -98,11 +98,17 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
   const pointsRestricted = !!selectedCoupon || hasSpecialProducts;
   const canUsePoints = user && user.pointsBalance > 0 && !pointsRestricted;
 
-  // Calculate points deduction
+  // Calculate points deduction (100% allowed, using integer calculation for precision)
   let pointsDeduction = 0;
   if (usePoints && canUsePoints) {
     const afterDiscount = subtotal + deliveryFee - discount;
-    pointsDeduction = Math.min(user.pointsBalance, Math.floor(afterDiscount));
+    // Convert to cents for precise calculation
+    const afterDiscountCents = yuanToCents(afterDiscount.toFixed(2));
+    const pointsBalanceCents = yuanToCents(user.pointsBalance.toFixed(2));
+    // Allow full deduction up to order amount (no percentage limit)
+    const deductionCents = Math.min(pointsBalanceCents, afterDiscountCents);
+    // Convert back to yuan
+    pointsDeduction = parseFloat(centsToYuan(deductionCents));
   }
 
   // Calculate total
