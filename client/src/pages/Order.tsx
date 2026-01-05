@@ -200,8 +200,45 @@ function ProductModal({
   // Hooks must be called before any conditional returns
   const { data: cart } = trpc.cart.get.useQuery();
   const utils = trpc.useUtils();
+  
+  // Use optimistic update for instant price sync
   const updateCartMutation = trpc.cart.update.useMutation({
-    onSuccess: () => {
+    onMutate: async (newData) => {
+      // Cancel outgoing refetches
+      await utils.cart.get.cancel();
+      
+      // Snapshot previous value
+      const previousCart = utils.cart.get.getData();
+      
+      // Optimistically update the cart
+      utils.cart.get.setData(undefined, (old) => {
+        if (!old) return old;
+        
+        if (newData.quantity === 0) {
+          // Remove item from cart
+          return old.filter(
+            (item) => !(item.productId === newData.productId && item.sizeId === newData.sizeId)
+          );
+        } else {
+          // Update quantity
+          return old.map((item) =>
+            item.productId === newData.productId && item.sizeId === newData.sizeId
+              ? { ...item, quantity: newData.quantity }
+              : item
+          );
+        }
+      });
+      
+      return { previousCart };
+    },
+    onError: (err, newData, context) => {
+      // Rollback on error
+      if (context?.previousCart) {
+        utils.cart.get.setData(undefined, context.previousCart);
+      }
+    },
+    onSettled: () => {
+      // Sync with server
       utils.cart.get.invalidate();
     },
   });
@@ -270,6 +307,12 @@ function ProductModal({
   const handleQuantityChange = (newQuantity: number) => {
     if (!selectedSize || !cartItem) return;
 
+    // If quantity reaches 0, the cart.update mutation will remove the item
+    // Reset initialPrice to 0 when removing item so price delta calculation is correct
+    if (newQuantity === 0) {
+      setInitialPrice(0);
+    }
+
     updateCartMutation.mutate({
       productId: product.id,
       sizeId: selectedSize,
@@ -280,55 +323,55 @@ function ProductModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-[92%] max-w-md h-[65vh] overflow-hidden p-0 rounded-3xl shadow-2xl">
-        <DialogHeader className="px-6 pt-6 pb-3">
-          <DialogTitle>
-            {ml(product.names)}
-          </DialogTitle>
-        </DialogHeader>
+      {/* Meituan Commercial-Grade Floating Card Modal */}
+      <DialogContent 
+        showCloseButton={false}
+        className="!top-[8%] !translate-y-0 w-[92%] !max-w-[400px] !rounded-[32px] shadow-2xl !p-0 !gap-0 overflow-hidden"
+      >
+        {/* Product Title */}
+        <div className="px-3 pt-3 pb-1">
+          <h2 className="text-base font-bold text-gray-900">{ml(product.names)}</h2>
+        </div>
 
-        <div className="space-y-4 px-6">
-          {/* Product Image */}
-          <img
-            src={product.imageUrl || "https://via.placeholder.com/300"}
-            alt={ml(product.names)}
-            className="w-full h-48 object-cover rounded-xl"
-          />
-
-          {/* Cup Size */}
+        {/* Ultra-Compact Specifications Grid - All in One Screen, Zero Scrolling */}
+        <div className="px-3 pb-1 space-y-2">
+          
+          {/* Size (份量) */}
           <div>
-            <h3 className="font-semibold text-lg mb-3">{t("productModal.cupSize")}</h3>
-            <div className="flex gap-3">
+            <h3 className="text-xs font-semibold text-gray-600 mb-1">份量</h3>
+            <div className="flex gap-1.5">
               {product.sizes?.map((size: any) => (
                 <button
                   key={size.id}
                   onClick={() => setSelectedSize(size.id)}
-                  className={`flex-1 py-3 px-4 rounded-lg border-2 transition-colors ${
+                  className={`flex-1 py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
                     selectedSize === size.id
-                      ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                      : "border-gray-200 text-gray-700 bg-gray-50"
+                      ? "border-orange-500 bg-orange-50"
+                      : "border-gray-200 bg-white"
                   }`}
                 >
-                  <div className="text-sm">{ml(size.names)}</div>
-                  <div className="text-red-500 font-semibold">¥{size.price}</div>
+                  <span className={selectedSize === size.id ? "text-orange-600 font-medium" : "text-gray-700"}>
+                    {ml(size.names)}
+                  </span>
+                  <span className="text-orange-500 ml-1 font-medium">¥{size.price}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Temperature */}
+          {/* Temperature (温度) */}
           {tempGroup && (
             <div>
-              <h3 className="font-semibold text-lg mb-3">{t("productModal.temperature")}</h3>
-              <div className="flex gap-3">
+              <h3 className="text-xs font-semibold text-gray-600 mb-1">温度</h3>
+              <div className="flex gap-1.5">
                 {tempGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedTemp(ml(opt.names))}
-                    className={`flex-1 py-3 px-4 rounded-lg border-2 transition-colors ${
+                    className={`flex-1 py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
                       selectedTemp === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                        : "border-gray-200 text-gray-700 bg-gray-50"
+                        : "border-gray-200 bg-white text-gray-700"
                     }`}
                   >
                     {ml(opt.names)}
@@ -338,19 +381,19 @@ function ProductModal({
             </div>
           )}
 
-          {/* Ice Level (only if Cold) */}
+          {/* Ice Level (冰量) */}
           {iceGroup && selectedTemp === "Cold" && (
             <div>
-              <h3 className="font-semibold text-lg mb-3">{t("productModal.iceLevel")}</h3>
-              <div className="grid grid-cols-3 gap-3">
+              <h3 className="text-xs font-semibold text-gray-600 mb-1">冰量</h3>
+              <div className="flex gap-1.5 flex-wrap">
                 {iceGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedIce(ml(opt.names))}
-                    className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
+                    className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
                       selectedIce === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                        : "border-gray-200 text-gray-700 bg-gray-50"
+                        : "border-gray-200 bg-white text-gray-700"
                     }`}
                   >
                     {ml(opt.names)}
@@ -360,19 +403,19 @@ function ProductModal({
             </div>
           )}
 
-          {/* Sugar Level */}
+          {/* Sugar Level (糖度) */}
           {sugarGroup && (
             <div>
-              <h3 className="font-semibold text-lg mb-3">{t("productModal.sugarLevel")}</h3>
-              <div className="grid grid-cols-3 gap-3">
+              <h3 className="text-xs font-semibold text-gray-600 mb-1">糖度</h3>
+              <div className="flex gap-1.5 flex-wrap">
                 {sugarGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedSugar(ml(opt.names))}
-                    className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
+                    className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
                       selectedSugar === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                        : "border-gray-200 text-gray-700 bg-gray-50"
+                        : "border-gray-200 bg-white text-gray-700"
                     }`}
                   >
                     {ml(opt.names)}
@@ -382,11 +425,11 @@ function ProductModal({
             </div>
           )}
 
-          {/* Toppings */}
+          {/* Toppings (小料) */}
           {toppingsGroup && (
             <div>
-              <h3 className="font-semibold text-lg mb-3">{t("productModal.toppings")}</h3>
-              <div className="grid grid-cols-2 gap-3">
+              <h3 className="text-xs font-semibold text-gray-600 mb-1">小料</h3>
+              <div className="flex gap-1.5 flex-wrap">
                 {toppingsGroup.options.map((opt: any) => {
                   const isNone = ml(opt.names) === "None" || ml(opt.names) === "无" || ml(opt.names) === "Без добавок";
                   const isSelected = isNone
@@ -407,15 +450,15 @@ function ProductModal({
                           );
                         }
                       }}
-                      className={`py-3 px-4 rounded-lg border-2 transition-colors text-sm ${
+                      className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
                         isSelected
                           ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                          : "border-gray-200 text-gray-700 bg-gray-50"
+                          : "border-gray-200 bg-white text-gray-700"
                       }`}
                     >
                       {ml(opt.names)}
                       {!isNone && parseFloat(opt.priceModifier) > 0 && (
-                        <span className="text-red-500 ml-1">+¥{opt.priceModifier}</span>
+                        <span className="text-orange-500 ml-0.5">+¥{opt.priceModifier}</span>
                       )}
                     </button>
                   );
@@ -423,56 +466,38 @@ function ProductModal({
               </div>
             </div>
           )}
-
-          {/* Selected Specs Summary */}
-          {selectedSize && selectedSizeData && (
-            <div className="bg-gray-50 p-3 rounded-lg">
-              <p className="text-sm text-gray-600">
-                <span className="font-medium">已选规格：</span>
-                {ml(selectedSizeData.names)}
-                {selectedTemp && `, ${selectedTemp}`}
-                {selectedIce && `, ${selectedIce}`}
-                {selectedSugar && `, ${selectedSugar}`}
-              </p>
-            </div>
-          )}
-
-          {/* Spacer for bottom bar */}
-          <div className="h-20"></div>
         </div>
 
-        {/* Fixed Bottom Bar with Transparent Background */}
-        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-200 px-6 py-4">
+        {/* Bottom Bar: Price + Add to Cart / Quantity Controls */}
+        <div className="px-3 py-2 bg-white border-t border-gray-100">
           <div className="flex items-center justify-between">
             {/* Left: Price */}
-            <div className="text-2xl font-bold text-red-500">
+            <div className="text-lg font-bold text-red-500">
               ¥{totalPrice.toFixed(0)}
             </div>
 
             {/* Right: Dynamic Button */}
             <div>
               {cartQuantity === 0 ? (
-                /* Add to Cart Button */
                 <Button
                   onClick={handleAddToCart}
                   disabled={!selectedSize}
-                  className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-6 py-2 font-medium"
+                  className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-1.5 font-medium rounded-full text-xs h-auto"
                 >
-                  {t("productModal.addToCart")}
+                  加入购物车
                 </Button>
               ) : (
-                /* Quantity Controls */
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleQuantityChange(cartQuantity - 1)}
-                    className="w-9 h-9 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold text-gray-900"
+                    className="w-7 h-7 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-base font-bold text-gray-900"
                   >
                     -
                   </button>
-                  <span className="w-8 text-center font-medium text-lg">{cartQuantity}</span>
+                  <span className="w-5 text-center font-medium text-sm">{cartQuantity}</span>
                   <button
                     onClick={() => handleQuantityChange(cartQuantity + 1)}
-                    className="w-9 h-9 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-xl font-bold text-gray-900"
+                    className="w-7 h-7 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-base font-bold text-gray-900"
                   >
                     +
                   </button>
@@ -480,18 +505,16 @@ function ProductModal({
               )}
             </div>
           </div>
-
-
         </div>
       </DialogContent>
       
-      {/* Floating Close Button (outside modal, in gap between modal and cart bar) */}
+      {/* Floating Close Button - Below Modal, Above Background Cart Bar */}
       {open && (
         <button
           onClick={onClose}
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm border-2 border-gray-300 flex items-center justify-center hover:bg-white transition-all shadow-2xl z-50"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm border border-gray-300 flex items-center justify-center hover:bg-white transition-all shadow-xl z-[60]"
         >
-          <X className="w-6 h-6 text-gray-600" />
+          <X className="w-5 h-5 text-gray-500" />
         </button>
       )}
     </Dialog>

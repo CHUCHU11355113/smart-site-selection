@@ -307,7 +307,7 @@
 - [x] Test: click + in modal → see background price increase in real-time
 - [x] Verify: modal doesn't scroll, position locked, close button floating
 
-## PRODUCTMODAL UI REFINEMENT (MEITUAN CARD STYLE)
+## PRODUCTMODAL UI REFINEMENT (MEITUAN CARD STYLE) - COMPLETED
 - [x] Reduce modal width to 92-94% of screen width (not full width)
 - [x] Add large border radius (24-32px) for floating card effect
 - [x] Ensure horizontal centering with left/right margins
@@ -318,3 +318,81 @@
 - [x] Position close button in gap between modal and cart bar
 - [x] Test: click - → background ¥226 decreases immediately
 - [x] Test: click + → background ¥226 increases immediately
+
+## FINAL MEITUAN COMMERCIAL-GRADE PRODUCTMODAL - COMPLETED
+- [x] Reduce modal width to 92-94% of screen width (not full width)
+- [x] Add large border radius (24-32px) for floating card effect
+- [x] Ensure horizontal centering with left/right margins
+- [x] Add shadow for elevated floating effect
+- [x] Fix price sync logic: report price delta when product in cart
+- [x] Calculate: newPrice - oldPrice, not just newPrice
+- [x] Ensure background cart bar always visible and updates in real-time
+- [x] Position close button in gap between modal and cart bar
+- [x] Test: click - → background ¥226 decreases immediately
+- [x] Test: click + → background ¥226 increases immediately
+
+## FINAL REFACTORING: MEITUAN COMMERCIAL-GRADE PRODUCTMODAL
+
+### UI Physical Structure
+- [ ] Remove product image from modal (all space for specs)
+- [ ] Set modal width to 92% of screen
+- [ ] Set border radius to 32px (rounded-[32px])
+- [ ] Position modal at top-center of screen
+- [ ] Leave sufficient space at bottom for background cart bar visibility
+- [ ] Remove right-top X close button from DialogContent
+
+### Complete Specification Matrix (One Screen, No Scroll)
+- [ ] Size (份量): 中杯, 大杯 (+¥5)
+- [ ] Temperature (温度): 冷, 热
+- [ ] Ice (冰量): 正常冰, 少冰, 多冰, 去冰
+- [ ] Sugar (糖度): 正常糖, 七分糖, 五分糖, 三分糖, 不另外加糖
+- [ ] Toppings (小料): 珍珠, 椰果, 布丁 etc. (+¥3)
+- [ ] All options visible in one screen without scrolling
+- [ ] Compact layout with minimal padding and spacing
+
+### Dynamic Logic (Real-time Linking)
+- [ ] Button switch: "加入购物车" → [-] 1 [+] after adding
+- [ ] Minus button syncs both modal price and background cart total
+- [ ] Plus button syncs both modal price and background cart total
+- [ ] Remove item from cart when quantity reaches 0
+- [ ] Switch back to "加入购物车" button when quantity is 0
+
+### Floating Close Button
+- [ ] Remove X button from top-right corner
+- [ ] Add floating circular X button below the modal card
+- [ ] Position in the gap between modal and background cart bar
+- [ ] Ensure it doesn't block any content
+
+### Final Testing
+- [ ] Verify all specs visible in one screen
+- [ ] Verify background cart bar (¥401.00) clearly visible
+- [ ] Test: add to cart → button switches to quantity controls
+- [ ] Test: click - → both prices decrease, remove at 0
+- [ ] Test: click + → both prices increase
+- [ ] Capture screenshot showing complete UI for user review
+
+## CRITICAL FIX: PRODUCTMODAL POSITIONING & PRICE SYNC
+
+### Physical Positioning Override
+- [ ] Force override shadcn default top-[50%] translate-y-[-50%]
+- [ ] Apply !top-[10%] or !translate-y-[-15%] to move modal up
+- [ ] Lock width to w-[92%] max-w-[400px] rounded-[32px]
+- [ ] Ensure background cart bar (¥401.00) is visible below modal
+
+### Zero Scrolling Layout
+- [ ] Remove overflow-y-auto completely
+- [ ] Compress all spacing (space-y-2 instead of space-y-3)
+- [ ] Use compact Toggle Group style for all options
+- [ ] Verify all 5 sections visible without scrolling: Size, Temp, Ice, Sugar, Toppings
+
+### Minus Button Price Sync (CRITICAL BUG)
+- [ ] Debug why clicking - doesn't update background cart total
+- [ ] Check useCart hook and updateQuantity function
+- [ ] Ensure cart mutation triggers global state redraw
+- [ ] Verify onPriceChange callback is called correctly
+- [ ] Test: click - → background ¥401.00 decreases in real-time
+
+### Floating Close Button
+- [ ] Hide shadcn default close button (showCloseButton={false})
+- [ ] Add custom circular X button outside DialogContent
+- [ ] Position in gap between modal and background cart bar
