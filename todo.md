@@ -859,3 +859,22 @@
 - [x] Reduce toppings button font size (text-sm → text-xs)
 - [x] Reduce price modifier font size (text-[10px])
 - [x] Verify all buttons fit properly without overflow
+
+## PRODUCTMODAL APPLE-STYLE MINIMALIST OPTIMIZATION
+
+### User Requirements
+- Reduce button size: smaller padding for more compact look
+- Reduce font size: all text should be smaller for refined appearance
+- Apple-style design: clean, minimal, elegant spacing
+
+### Tasks
+- [x] Reduce section header font size (text-sm → text-xs)
+- [x] Reduce size/temperature button padding (py-2 px-3 → py-1.5 px-2.5)
+- [x] Reduce size/temperature button font (text-sm → text-xs)
+- [x] Reduce ice/sugar button padding (py-1.5 px-2.5 → py-1 px-2)
+- [x] Reduce ice/sugar button font (text-sm → text-xs)
+- [x] Reduce toppings button padding (py-1.5 px-2.5 → py-1 px-2)
+- [x] Keep toppings font at text-xs (already small)
+- [x] Reduce container padding (pt-3 → pt-2.5)
+- [x] Reduce section spacing (space-y-2 → space-y-1.5)
+- [x] Verify all Russian text fits without overflow
