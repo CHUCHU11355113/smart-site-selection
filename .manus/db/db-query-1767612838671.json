@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE specificationOptions \nSET priceModifier = CASE \n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%珍珠%' OR JSON_EXTRACT(names, '$.en') LIKE '%Pearl%' THEN '3.00'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%椰果%' OR JSON_EXTRACT(names, '$.en') LIKE '%Coconut%' THEN '2.50'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%布丁%' OR JSON_EXTRACT(names, '$.en') LIKE '%Pudding%' THEN '3.50'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%仙草%' OR JSON_EXTRACT(names, '$.en') LIKE '%Grass Jelly%' THEN '2.00'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%红豆%' OR JSON_EXTRACT(names, '$.en') LIKE '%Red Bean%' THEN '3.00'\n  ELSE priceModifier\nEND\nWHERE groupId IN (SELECT id FROM specificationGroups WHERE JSON_EXTRACT(names, '$.zh') LIKE '%小料%' OR JSON_EXTRACT(names, '$.en') LIKE '%Toppings%')",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user ZF34CFcLjMn6U3x.6022d9d6772b --database bXcJ4APBRXgmBfi8Hd4tMH --execute UPDATE specificationOptions \nSET priceModifier = CASE \n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%珍珠%' OR JSON_EXTRACT(names, '$.en') LIKE '%Pearl%' THEN '3.00'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%椰果%' OR JSON_EXTRACT(names, '$.en') LIKE '%Coconut%' THEN '2.50'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%布丁%' OR JSON_EXTRACT(names, '$.en') LIKE '%Pudding%' THEN '3.50'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%仙草%' OR JSON_EXTRACT(names, '$.en') LIKE '%Grass Jelly%' THEN '2.00'\n  WHEN JSON_EXTRACT(names, '$.zh') LIKE '%红豆%' OR JSON_EXTRACT(names, '$.en') LIKE '%Red Bean%' THEN '3.00'\n  ELSE priceModifier\nEND\nWHERE groupId IN (SELECT id FROM specificationGroups WHERE JSON_EXTRACT(names, '$.zh') LIKE '%小料%' OR JSON_EXTRACT(names, '$.en') LIKE '%Toppings%')",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 70
+}

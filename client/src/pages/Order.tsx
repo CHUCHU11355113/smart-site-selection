@@ -17,7 +17,7 @@ export default function Order() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // Removed modalPreviewPrice to fix double-charging bug
+  const [modalPreviewPrice, setModalPreviewPrice] = useState(0);
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products } = trpc.products.list.useQuery();
@@ -159,12 +159,13 @@ export default function Order() {
         onClose={() => {
           setModalOpen(false);
           setSelectedProduct(null);
+          setModalPreviewPrice(0);
         }}
         onAddToCart={(data) => {
           addToCartMutation.mutate(data);
         }}
-        onPriceChange={(price) => {
-          // Removed: background price should not change during spec selection
+        onPriceChange={(priceDelta) => {
+          setModalPreviewPrice(priceDelta);
         }}
       />
 
@@ -172,7 +173,7 @@ export default function Order() {
       {!drawerOpen && (
         <FloatingBottomBar
           itemCount={cartItemCount}
-          totalAmount={cartTotal}
+          totalAmount={cartTotal + modalPreviewPrice}
           onClick={() => setDrawerOpen(true)}
         />
       )}

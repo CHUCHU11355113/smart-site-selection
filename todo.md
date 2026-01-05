@@ -621,3 +621,15 @@
 - [x] Verify modal resets all selections to default on every open (useEffect reset logic verified)
 - [x] Verify CheckoutDrawer bottom payment button displays correctly ("立即支付 ¥XXX")
 - [x] Test complete flow: select toppings → checkout → see full details → click payment button
+
+## CRITICAL BUG: Topping Instant Pricing (小料点击即计价)
+- [x] Re-enable onPriceChange callback in ProductModal
+- [x] Fix calculation logic to avoid double-counting bug
+- [x] Ensure clicking topping instantly updates background price
+- [x] Ensure unchecking topping instantly deducts background price
+- [x] Verify background total = cart existing items + modal preview delta
+- [x] Ensure frontend OrderSummary and backend orders use same formula: Total = (Base + Toppings) × Quantity
+- [x] Verify checkout button amount = 100% cart total with all toppings
+- [x] Test complete flow: click topping → see background price jump → checkout → verify amount matches
+- [x] Fix seed data: Update topping priceModifier values in database (珍珠 ¥3, 椰果 ¥2.5, 布丁 ¥3.5, 仙草 ¥2, 红豆 ¥3)
+- [x] All 7 tests passing: unit price, quantity, delta, background total, formula consistency, no double-counting

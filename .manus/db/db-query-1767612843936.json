@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, JSON_EXTRACT(names, '$.zh') as name_zh, JSON_EXTRACT(names, '$.en') as name_en, priceModifier FROM specificationOptions WHERE id BETWEEN 26 AND 30 ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user ZF34CFcLjMn6U3x.6022d9d6772b --database bXcJ4APBRXgmBfi8Hd4tMH --execute SELECT id, JSON_EXTRACT(names, '$.zh') as name_zh, JSON_EXTRACT(names, '$.en') as name_en, priceModifier FROM specificationOptions WHERE id BETWEEN 26 AND 30 ORDER BY id",
+  "rows": [
+    {
+      "id": "26",
+      "name_zh": "\"无\"",
+      "name_en": "\"None\"",
+      "priceModifier": "0.00"
+    },
+    {
+      "id": "27",
+      "name_zh": "\"珍珠\"",
+      "name_en": "\"Pearls\"",
+      "priceModifier": "3.00"
+    },
+    {
+      "id": "28",
+      "name_zh": "\"布丁\"",
+      "name_en": "\"Pudding\"",
+      "priceModifier": "3.50"
+    },
+    {
+      "id": "29",
+      "name_zh": "\"椰果\"",
+      "name_en": "\"Coconut Jelly\"",
+      "priceModifier": "2.50"
+    },
+    {
+      "id": "30",
+      "name_zh": "\"红豆\"",
+      "name_en": "\"Red Bean\"",
+      "priceModifier": "3.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname_zh\tname_en\tpriceModifier\n26\t\"无\"\t\"None\"\t0.00\n27\t\"珍珠\"\t\"Pearls\"\t3.00\n28\t\"布丁\"\t\"Pudding\"\t3.50\n29\t\"椰果\"\t\"Coconut Jelly\"\t2.50\n30\t\"红豆\"\t\"Red Bean\"\t3.00\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

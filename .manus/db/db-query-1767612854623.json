@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, JSON_EXTRACT(names, '$.zh') as name_zh, JSON_EXTRACT(names, '$.en') as name_en FROM specificationGroups WHERE JSON_EXTRACT(names, '$.zh') LIKE '%小料%' OR JSON_EXTRACT(names, '$.en') LIKE '%Topping%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user ZF34CFcLjMn6U3x.6022d9d6772b --database bXcJ4APBRXgmBfi8Hd4tMH --execute SELECT id, JSON_EXTRACT(names, '$.zh') as name_zh, JSON_EXTRACT(names, '$.en') as name_en FROM specificationGroups WHERE JSON_EXTRACT(names, '$.zh') LIKE '%小料%' OR JSON_EXTRACT(names, '$.en') LIKE '%Topping%'",
+  "rows": [
+    {
+      "id": "9",
+      "name_zh": "\"小料\"",
+      "name_en": "\"Toppings\""
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname_zh\tname_en\n9\t\"小料\"\t\"Toppings\"\n",
+  "stderr": "",
+  "execution_time_ms": 122
+}
