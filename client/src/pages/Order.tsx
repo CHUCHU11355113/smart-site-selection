@@ -478,10 +478,60 @@ function ProductModal({
           <div className="flex items-center justify-between">
             {/* Left: Price - Shows real-time preview with 2 decimal places */}
             <div className="text-lg font-bold text-red-500">
-              ¥{unitPriceDisplay}
-            </div>
+            ¥{unitPriceDisplay}
+          </div>
 
-            {/* Right: Dynamic Button */}
+          {/* Live Receipt Breakdown */}
+          {selectedSize && (
+            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white/95 backdrop-blur-sm rounded-lg border border-gray-200 p-3 text-xs space-y-1 shadow-lg">
+              {/* Base Price */}
+              <div className="flex justify-between text-gray-700">
+                <span>基础价：</span>
+                <span>¥{centsToYuan(yuanToCents(selectedSizeData?.price))}</span>
+              </div>
+              
+              {/* Size Modifier */}
+              {(() => {
+                const sizePrice = parseFloat(selectedSizeData?.price || "0");
+                const sizes = product?.sizes || [];
+                const minPrice = sizes.length > 0 ? Math.min(...sizes.map((s: any) => parseFloat(s.price || "0"))) : sizePrice;
+                const priceModifier = sizePrice - minPrice;
+                if (priceModifier > 0) {
+                  return (
+                    <div className="flex justify-between text-gray-700">
+                      <span>规格：</span>
+                      <span>+¥{priceModifier.toFixed(2)} ({ml(selectedSizeData?.names)})</span>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+              
+              {/* Toppings */}
+              {selectedToppings.length > 0 && selectedToppings.map((toppingId) => {
+                const topping = product?.toppings?.find((t: any) => t.id === toppingId);
+                if (!topping) return null;
+                const price = parseFloat(topping.priceModifier || "0");
+                return (
+                  <div key={toppingId} className="flex justify-between text-gray-700">
+                    <span>加料：</span>
+                    <span>+¥{price.toFixed(2)} ({ml(topping.names)})</span>
+                  </div>
+                );
+              })}
+              
+              {/* Divider */}
+              <div className="border-t border-gray-300 my-1"></div>
+              
+              {/* Total */}
+              <div className="flex justify-between font-semibold text-gray-900">
+                <span>合计：</span>
+                <span>¥{unitPriceDisplay}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Right: Dynamic Button */}
             <div>
               {cartQuantity === 0 ? (
                 <Button

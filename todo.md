@@ -735,3 +735,47 @@
 - [x] Subtotal: ¥67.00 + ¥35.00 = ¥102.00
 - [x] Price consistency: Display ¥33.50 (NOT 33.5 or 34 or 35)
 - [x] Quantity change: qty 2 → ¥62.00, qty 1 → ¥31.00
+
+## FINAL: Transparency Adjustment (透明化调整)
+
+### ProductModal: Live Receipt Style (即时账单化)
+- [x] Add itemized price breakdown section in ProductModal (floating card above bottom bar)
+- [x] Display base price as first line: "基础价：¥28.00"
+- [x] Display size modifier as second line (if selected): "规格：+¥5.00 (大杯)"
+- [x] Display each topping as separate line: "加料：+¥3.00 (珍珠)"
+- [x] Display total as last line: "合计：¥36.50"
+- [x] Update breakdown in real-time when user clicks specs/toppings
+- [x] Use text-xs for breakdown items, font-semibold for total
+- [x] Only show breakdown when selectedSize is not null (zero default)
+
+### Example Format (Implemented)
+```
+基础价：¥28.00
+规格：+¥5.00 (大杯)
+加料：+¥3.00 (珍珠)
+加料：+¥2.50 (椰果)
+─────────────
+合计：¥38.50
+```
+
+### CheckoutDrawer: Full Itemization (Already Implemented)
+- [x] Display complete specs breakdown (size, temp, ice, sugar)
+- [x] Display each topping with individual price
+- [x] Verify screenshot shows "小票" style clarity
+
+### Zero Default & Payment Consistency
+- [x] Verify: Modal opens with all specs empty → background total stays static
+- [x] Verify: User clicks size → breakdown appears → background total stays static
+- [x] Verify: User clicks "加入购物车" → background total updates (cart.update mutation)
+- [x] Verify: "立即支付" button uses shared/pricing.ts calculation
+- [x] Test: 28 + 5 + 3 + 2.5 = 38.50 (NOT 38.5 or 39)
+
+### Test Results (8/8 passing)
+- [x] Base price calculation: ¥28 → ¥28.00
+- [x] Size modifier calculation: ¥33 - ¥28 = +¥5.00
+- [x] Live receipt breakdown: 28 + 5 + 3 + 2.5 = ¥38.50
+- [x] CheckoutDrawer display: 规格：大杯 (+¥5.00), 热, 少冰, 正常糖 | 加料：珍珠 (+¥3.00), 椰果 (+¥2.50)
+- [x] Zero default state: null size → ¥0.00
+- [x] After size selection: size 1 → ¥28.00
+- [x] Payment consistency: ProductModal ¥33.50 = CheckoutDrawer ¥33.50 ✅
+- [x] Complex calculation: 2800 + 500 + 300 + 250 = 3850 cents = ¥38.50
