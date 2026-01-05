@@ -13,6 +13,7 @@ import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout";
 import Addresses from "./pages/Addresses";
 import OrderDetail from "./pages/OrderDetail";
+import PaymentGateway from "./pages/PaymentGateway";
 
 function Router() {
   return (
@@ -25,6 +26,7 @@ function Router() {
       <Route path={"/checkout"} component={Checkout} />
       <Route path={"/addresses"} component={Addresses} />
       <Route path={"/orders/:id"} component={OrderDetail} />
+      <Route path={"/payment/:orderId"} component={PaymentGateway} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

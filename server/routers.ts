@@ -411,6 +411,21 @@ export const appRouter = router({
         
         return { ...order, items: enrichedItems };
       }),
+    
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["PENDING", "AUTHORIZED", "CAPTURED", "VOIDED", "FAILED"]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const order = await db.getOrderById(input.id);
+        if (!order || order.userId !== ctx.user.id) {
+          throw new Error("Order not found");
+        }
+        
+        await db.updateOrderStatus(input.id, input.status);
+        return { success: true };
+      }),
   }),
 
   // ============= COUPON API =============

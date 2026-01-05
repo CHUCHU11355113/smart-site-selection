@@ -550,3 +550,36 @@
 - [ ] Test: click add to cart → background price increases by correct amount
 - [ ] Test: close and reopen modal → all specs reset to default
 - [ ] Test: click - to reduce quantity to 0 → background price decreases correctly
+
+
+## TASK 1: TEST COMPLETE SHOPPING FLOW ON REAL DEVICE
+- [ ] Test on PWA: open product detail modal
+- [ ] Test: switch to large size (background cart price should NOT change)
+- [ ] Test: click add to cart (background price should increase correctly)
+- [ ] Test: close modal and reopen (all specs should reset to default)
+- [ ] Test: click - to reduce quantity (background price should decrease)
+- [ ] Verify all price calculations match backend logic
+
+## TASK 2: IMPLEMENT MOCK PAYMENT GATEWAY PAGE
+- [x] Create PaymentGateway.tsx page component
+- [x] Design Tinkoff/Yookassa-style payment UI
+- [x] Add payment amount display with order details
+- [x] Add "支付成功" (Success) button
+- [x] Add "支付失败" (Failure) button
+- [x] Implement success flow: update order status to CAPTURED → redirect to order detail
+- [x] Implement failure flow: update order status to FAILED → show error message
+- [x] Add route /payment/:orderId to App.tsx
+- [x] Update CheckoutDrawer to redirect to payment gateway for paid orders
+- [ ] FIX: Payment button in CheckoutDrawer is not visible (cut off at bottom)
+
+## TASK 3: OPTIMIZE ORDER LIST PAGE
+- [x] Create OrderList.tsx page component
+- [x] Fetch user's order history from backend
+- [x] Display orders in card format with key info (order number, date, amount, status)
+- [x] Add status filter tabs (全部/待支付/已完成/已取消)
+- [x] Implement click to navigate to order detail page
+- [x] Add empty state for no orders
+- [x] Route /orders already exists in App.tsx
+- [x] Bottom navigation already links to /orders page
+- [ ] Add pull-to-refresh functionality
+- [x] Show order status badges with color coding

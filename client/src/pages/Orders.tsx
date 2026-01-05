@@ -3,16 +3,73 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
 import { format } from "date-fns";
+import { useState } from "react";
+import { useLocation } from "wouter";
 
 export default function Orders() {
   const { t } = useLanguage();
-  const { data: orders, isLoading } = trpc.orders.list.useQuery();
+  const [, setLocation] = useLocation();
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const { data: allOrders, isLoading } = trpc.orders.list.useQuery();
+  
+  // Filter orders by status
+  const orders = allOrders?.filter((order) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "pending") return order.status === "PENDING" || order.status === "AUTHORIZED";
+    if (statusFilter === "completed") return order.status === "CAPTURED";
+    if (statusFilter === "cancelled") return order.status === "FAILED" || order.status === "VOIDED";
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="flex items-center justify-between h-14 px-4">
           <h1 className="text-lg font-semibold">{t("ordersPage.title")}</h1>
+        </div>
+        
+        {/* Status Filter Tabs */}
+        <div className="flex gap-2 px-4 pb-3 overflow-x-auto">
+          <button
+            onClick={() => setStatusFilter("all")}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              statusFilter === "all"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            全部
+          </button>
+          <button
+            onClick={() => setStatusFilter("pending")}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              statusFilter === "pending"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            待支付
+          </button>
+          <button
+            onClick={() => setStatusFilter("completed")}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              statusFilter === "completed"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            已完成
+          </button>
+          <button
+            onClick={() => setStatusFilter("cancelled")}
+            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              statusFilter === "cancelled"
+                ? "bg-blue-600 text-white"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }`}
+          >
+            已取消
+          </button>
         </div>
       </header>
 
@@ -24,7 +81,11 @@ export default function Orders() {
         )}
 
         {orders?.map((order) => (
-          <Card key={order.id} className="p-4">
+          <Card 
+            key={order.id} 
+            className="p-4 cursor-pointer hover:shadow-md transition-shadow"
+            onClick={() => setLocation(`/orders/${order.id}`)}
+          >
             <div className="flex items-center justify-between mb-2">
               <span className="font-medium">
                 {t("ordersPage.pickupCode")}: {order.prefixId}{order.dailySequenceId}
