@@ -1,0 +1,1 @@
+ALTER TABLE `coupons` ADD `minOrderAmount` decimal(10,2);

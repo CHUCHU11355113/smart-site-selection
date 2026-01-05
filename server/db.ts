@@ -375,6 +375,7 @@ export async function getUserCoupons(userId: number): Promise<Array<Coupon & { i
       code: coupons.code,
       type: coupons.type,
       value: coupons.value,
+      minOrderAmount: coupons.minOrderAmount,
       expiresAt: coupons.expiresAt,
       createdAt: coupons.createdAt,
       isUsed: userCoupons.isUsed,

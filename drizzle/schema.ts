@@ -154,6 +154,7 @@ export const coupons = mysqlTable("coupons", {
   code: varchar("code", { length: 50 }).notNull().unique(),
   type: mysqlEnum("type", ["fixed", "percentage"]).notNull(),
   value: decimal("value", { precision: 10, scale: 2 }).notNull(),
+  minOrderAmount: decimal("minOrderAmount", { precision: 10, scale: 2 }),
   expiresAt: timestamp("expiresAt").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

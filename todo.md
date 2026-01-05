@@ -415,3 +415,17 @@
 - [x] Implement price delta calculation for accurate background price updates
 - [x] Test complete flow: add item → increase quantity → decrease quantity → verify all prices sync
 - [x] Verify background cart bar updates in real-time without closing modal
+
+
+## CHECKOUT DRAWER REFACTORING (COMMERCIAL-GRADE POINTS & COUPON LOGIC)
+- [x] Refactor points redemption UI: show "可用 XXX 积分，抵扣 ¥XX" instead of simple toggle
+- [x] Implement real-time price update when points redemption is activated
+- [x] Add mutual exclusion check: disable points for sale/promotional products with warning
+- [x] Implement coupon selection dialog (replace disabled button with working selection)
+- [x] Build coupon list UI showing available coupons with discount amounts
+- [x] Add real-time price calculation: subtotal - coupon - points = final amount
+- [x] Update bottom payment button to show real-time final amount
+- [x] Implement coupon + points mutual exclusion rules (if backend enforces)
+- [ ] Fix ProductModal bottom button visibility issue (button outside viewport)
+- [ ] Test complete flow: 5000 points user → activate redemption → verify price changes to ¥0
+- [x] Add delivery method switching → verify total updates (delivery fee added/removed)

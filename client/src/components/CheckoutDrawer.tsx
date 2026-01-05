@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useState, useEffect } from "react";
+import CouponSelectionDialog from "@/components/CouponSelectionDialog";
 
 interface CheckoutDrawerProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
   const [orderType, setOrderType] = useState<"pickup" | "delivery">("pickup");
   const [selectedCoupon, setSelectedCoupon] = useState<number | null>(null);
   const [usePoints, setUsePoints] = useState(false);
+  const [isCouponDialogOpen, setIsCouponDialogOpen] = useState(false);
 
   const { data: coupons } = trpc.coupons.list.useQuery();
 
@@ -219,10 +221,7 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
             {/* Coupons Section */}
             <div 
               className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:border-orange-300 cursor-pointer transition-colors"
-              onClick={() => {
-                // TODO: Open coupon selection modal
-                alert("Coupon selection coming soon!");
-              }}
+              onClick={() => setIsCouponDialogOpen(true)}
             >
               <div className="flex items-center gap-3">
                 <Tag className="w-5 h-5 text-orange-500" />
@@ -241,15 +240,21 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
             {/* Points Redemption */}
             <div className={`p-4 border rounded-xl ${pointsRestricted ? "bg-gray-50 border-gray-200" : "bg-white border-gray-200"}`}>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-1">
                   <Star className={`w-5 h-5 ${pointsRestricted ? "text-gray-400" : "text-yellow-500"}`} />
-                  <div>
+                  <div className="flex-1">
                     <h3 className={`font-medium ${pointsRestricted ? "text-gray-500" : "text-gray-900"}`}>
                       {t("checkout.pointsRedemption")}
                     </h3>
-                    <p className="text-xs text-gray-500">
-                      {t("checkout.youHave")} {user?.pointsBalance || 0} {t("checkout.points")}
-                    </p>
+                    {!pointsRestricted && user && user.pointsBalance > 0 ? (
+                      <p className="text-sm font-semibold text-orange-600 mt-1">
+                        可用 {user.pointsBalance.toLocaleString()} 积分，抵扣 ¥{Math.min(user.pointsBalance, Math.floor(subtotal + deliveryFee - discount)).toLocaleString()}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500">
+                        {t("checkout.youHave")} {user?.pointsBalance || 0} {t("checkout.points")}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <Switch
@@ -311,6 +316,18 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
           </div>
         </div>
       </div>
+
+      {/* Coupon Selection Dialog */}
+      {coupons && (
+        <CouponSelectionDialog
+          isOpen={isCouponDialogOpen}
+          onClose={() => setIsCouponDialogOpen(false)}
+          coupons={coupons}
+          selectedCouponId={selectedCoupon}
+          onSelectCoupon={setSelectedCoupon}
+          subtotal={subtotal}
+        />
+      )}
     </>
   );
 }
