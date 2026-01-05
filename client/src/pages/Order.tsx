@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import BottomNav from "@/components/BottomNav";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, X, ShoppingCart } from "lucide-react";
@@ -49,6 +50,7 @@ export default function Order() {
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
         <div className="flex items-center justify-between h-14 px-4">
           <h1 className="text-lg font-semibold">{t("orderPage.title")}</h1>
+          <LanguageSwitcher />
         </div>
       </header>
 

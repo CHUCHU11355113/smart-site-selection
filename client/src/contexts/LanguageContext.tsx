@@ -31,13 +31,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const setLanguage = async (lang: Language) => {
     // Save to localStorage immediately
     localStorage.setItem("app_language", lang);
+    
+    // Update state (this will trigger re-render of all components using useLanguage)
     setLanguageState(lang);
     
-    // Save to server
-    await setLanguageMutation.mutateAsync({ language: lang });
-    
-    // Force full page reload to ensure all components re-render
-    window.location.reload();
+    // Save to server in background
+    setLanguageMutation.mutate({ language: lang });
   };
 
   const t = (key: string) => getTranslation(language, key);

@@ -119,3 +119,10 @@
 - [x] Implement multi-language preview panel in Admin page
 - [x] Test language switching across all pages
 - [x] Verify Russian text doesn't break button layouts
+
+## URGENT: Multi-Language Architecture Verification
+- [x] Show complete i18n dictionary files (zh.json, ru.json)
+- [x] Demonstrate JSONB data extraction logic in frontend code
+- [x] Fix language switcher to work WITHOUT page reload
+- [x] Add prominent language switcher button visible on all pages
+- [x] Test real-time language switching across all UI elements
