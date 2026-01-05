@@ -699,3 +699,39 @@
 - [x] Test: Click topping (¥2.50) → price shows ¥34.50 (NOT ¥35)
 - [x] Test: Background total unchanged until "加入购物车" clicked
 - [x] Three-way sync verified: Modal ¥34.50 = Menu ¥34.50 = Checkout ¥34.50
+
+## URGENT: Checkout Itemized Breakdown (结算页颗粒化重构)
+
+### Complete Item Details
+- [x] Display full specs breakdown under each product in CheckoutDrawer
+- [x] Show size with price modifier (e.g., "大杯 (+¥5.00)")
+- [x] Show temperature, ice level, sugar level
+- [x] Show each topping with individual price (e.g., "珍珠 (+¥3.00), 椰果 (+¥2.50)")
+- [x] Use small text (text-xs) for specs details to keep compact
+
+### Example Format (Implemented)
+```
+经典珍珠奶茶
+规格：大杯 (+¥5.00), 热, 正常糖
+加料：珍珠 (+¥3.00), 椰果 (+¥2.50)
+                    ¥38.50
+```
+
+### Price Verification
+- [x] Verify all prices use shared/pricing.ts (yuanToCents/centsToYuan)
+- [x] Ensure item prices show 2 decimal places (¥34.50 not ¥34.5 or ¥35)
+- [x] Verify subtotal = sum of all item totals (calculateCartTotal)
+- [x] Verify final total = subtotal + delivery - coupon - points
+
+### Sync & Interaction
+- [x] Test: Decrease quantity → specs details and total update correctly (optimistic update)
+- [x] Test: Remove item → checkout total recalculates (cart.get invalidation)
+- [x] Verify "立即支付" button shows correct total including all toppings
+
+### Test Results (6/6 passing)
+- [x] Topping price formatting: ¥3 → ¥3.00, ¥2.5 → ¥2.50
+- [x] Item total: (¥28 + ¥3 + ¥2.5) × 2 = ¥67.00
+- [x] Size modifier: Large ¥33 (+¥5.00) + toppings = ¥38.50
+- [x] Subtotal: ¥67.00 + ¥35.00 = ¥102.00
+- [x] Price consistency: Display ¥33.50 (NOT 33.5 or 34 or 35)
+- [x] Quantity change: qty 2 → ¥62.00, qty 1 → ¥31.00

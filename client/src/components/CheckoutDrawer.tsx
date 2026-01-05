@@ -9,7 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useState, useEffect } from "react";
 import CouponSelectionDialog from "@/components/CouponSelectionDialog";
-import { calculateCartTotal, formatPrice } from "@shared/pricing";
+import { calculateCartTotal, formatPrice, yuanToCents, centsToYuan } from "@shared/pricing";
 
 interface CheckoutDrawerProps {
   isOpen: boolean;
@@ -230,19 +230,52 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                     <p className="font-medium text-gray-900 truncate">
                       {ml(item.product?.names)}
                     </p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {ml(item.size?.names)} | {item.selectedSpecs.temperature || "冷"}
-                      {item.selectedSpecs.ice && ` | ${item.selectedSpecs.ice}`}
-                      {item.selectedSpecs.sugar && ` | ${item.selectedSpecs.sugar}`}
+                    
+                    {/* Itemized Breakdown: Specs */}
+                    <div className="text-xs text-gray-600 mt-1 space-y-0.5">
+                      <p>
+                        <span className="text-gray-500">规格：</span>
+                        {ml(item.size?.names)}
+                        {(() => {
+                          const sizePrice = parseFloat(item.size?.price || "0");
+                          // Find base price (smallest size) to calculate modifier
+                          const sizes = item.product?.sizes || [];
+                          const minPrice = sizes.length > 0 ? Math.min(...sizes.map((s: any) => parseFloat(s.price || "0"))) : sizePrice;
+                          const priceModifier = sizePrice - minPrice;
+                          return priceModifier > 0 ? ` (+¥${priceModifier.toFixed(2)})` : '';
+                        })()}
+                        {item.selectedSpecs.temperature && `, ${item.selectedSpecs.temperature}`}
+                        {item.selectedSpecs.ice && `, ${item.selectedSpecs.ice}`}
+                        {item.selectedSpecs.sugar && `, ${item.selectedSpecs.sugar}`}
+                      </p>
+                      
+                      {/* Itemized Breakdown: Toppings with individual prices */}
                       {item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings) && item.selectedSpecs.toppings.length > 0 && (() => {
                         const toppingIds = item.selectedSpecs.toppings as number[];
-                        const toppingNames = toppingIds.map((toppingId) => {
+                        const toppingDetails = toppingIds.map((toppingId) => {
                           const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
-                          return topping ? ml(topping.names) : null;
+                          if (!topping) return null;
+                          const price = parseFloat(topping.priceModifier || "0");
+                          return {
+                            name: ml(topping.names),
+                            price: price.toFixed(2)
+                          };
                         }).filter(Boolean);
-                        return toppingNames.length > 0 ? ` | +${toppingNames.join(', +')}` : '';
+                        
+                        if (toppingDetails.length === 0) return null;
+                        
+                        return (
+                          <p>
+                            <span className="text-gray-500">加料：</span>
+                            {toppingDetails.map((t, i) => (
+                              <span key={i}>
+                                {t!.name} (+¥{t!.price}){i < toppingDetails.length - 1 ? ', ' : ''}
+                              </span>
+                            ))}
+                          </p>
+                        );
                       })()}
-                    </p>
+                    </div>
                     <div className="flex items-center gap-2 mt-2">
                       <button
                         onClick={() => onQuantityChange(item.productId, item.sizeId, item.quantity - 1)}
@@ -261,18 +294,21 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="font-semibold text-gray-900">¥{(() => {
-                      const basePrice = parseFloat(item.size?.price || "0");
-                      let toppingsPrice = 0;
+                      // Use integer-based calculation to avoid floating point errors
+                      const basePriceCents = yuanToCents(item.size?.price);
+                      let toppingsPriceCents = 0;
                       if (item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings)) {
                         const toppingIds = item.selectedSpecs.toppings as number[];
                         toppingIds.forEach((toppingId) => {
                           const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
                           if (topping) {
-                            toppingsPrice += parseFloat(topping.priceModifier || "0");
+                            toppingsPriceCents += yuanToCents(topping.priceModifier);
                           }
                         });
                       }
-                      return ((basePrice + toppingsPrice) * item.quantity).toFixed(0);
+                      const unitPriceCents = basePriceCents + toppingsPriceCents;
+                      const totalCents = unitPriceCents * item.quantity;
+                      return centsToYuan(totalCents);
                     })()}</p>
                   </div>
                 </div>
