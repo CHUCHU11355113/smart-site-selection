@@ -84,28 +84,51 @@ export default function Profile() {
           {/* Tier Progress Bar */}
           <div className="mt-4 w-full max-w-xs">
             <div className="flex justify-between text-xs text-white/90 mb-1">
-              <span>{t("profile.currentTier")}: {user?.tier?.toUpperCase() || 'BRONZE'}</span>
+              <span>
+                {user?.tier === 'platinum' ? t("profile.platinumMember") :
+                 user?.tier === 'gold' ? t("profile.goldMember") :
+                 user?.tier === 'silver' ? t("profile.silverMember") :
+                 t("profile.bronzeMember")}
+              </span>
               <span>
                 {user?.tier === 'platinum' ? t("profile.maxTier") : t("profile.nextTier")}
               </span>
             </div>
-            <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
-              <div 
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${Math.min(100, ((parseFloat(user?.cumulativeSpent || '0') % 
-                    (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) / 
-                    (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) * 100)}%`,
-                  background: 'linear-gradient(90deg, #FFF 0%, #FFD700 100%)'
-                }}
-              />
+            
+            {/* Progress Bar with Numeric Labels */}
+            <div className="relative">
+              <div className="flex justify-between text-xs text-white/80 mb-1">
+                <span>₽0</span>
+                <span>
+                  ₽{user?.tier === 'gold' ? '20,000' : 
+                     user?.tier === 'silver' ? '8,000' : 
+                     user?.tier === 'bronze' ? '2,000' : '20,000+'}
+                </span>
+              </div>
+              <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
+                <div 
+                  className="h-full rounded-full transition-all duration-500 relative"
+                  style={{
+                    width: user?.tier === 'platinum' ? '100%' : 
+                      `${Math.min(100, ((parseFloat(user?.cumulativeSpent || '0') % 
+                        (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) / 
+                        (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) * 100)}%`,
+                    background: 'linear-gradient(90deg, #FFF 0%, #FFD700 100%)'
+                  }}
+                >
+                  {/* Shimmer effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-white/80 mt-1 text-center">
+            
+            {/* Cumulative Spending Display */}
+            <p className="text-sm text-white/90 mt-2 text-center font-medium">
               {user?.tier === 'platinum' 
-                ? `🎉 ${t("profile.maxTierReached")}`
-                : `¥${parseFloat(user?.cumulativeSpent || '0').toFixed(0)} / ¥${
-                    user?.tier === 'gold' ? '20,000' : 
-                    user?.tier === 'silver' ? '8,000' : '2,000'
+                ? `🎉 ${t("profile.maxTierReached")}: ₽${parseFloat(user?.cumulativeSpent || '0').toLocaleString()}`
+                : `${t("profile.cumulativeSpending")}: ₽${parseFloat(user?.cumulativeSpent || '0').toLocaleString()} / ₽${
+                    (user?.tier === 'gold' ? 20000 : 
+                     user?.tier === 'silver' ? 8000 : 2000).toLocaleString()
                   }`
               }
             </p>
@@ -118,8 +141,9 @@ export default function Profile() {
         <Card className="p-4 shadow-lg">
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-2xl font-bold text-pink-500">{user?.pointsBalance || 0}</p>
-              <p className="text-sm text-gray-600">{t("profile.points")}</p>
+              <p className="text-sm text-gray-600 mb-1">{t("profile.points")}</p>
+              <p className="text-4xl font-bold text-pink-500">{user?.pointsBalance?.toLocaleString() || 0}</p>
+              <p className="text-xs text-gray-500 mt-1">≈ ₽{user?.pointsBalance?.toLocaleString() || 0} RUB</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-pink-500">{coupons?.length || 0}</p>

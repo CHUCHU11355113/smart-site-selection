@@ -203,3 +203,12 @@
 - [x] Create test scenario: Bronze user pays 20,000₽ and jumps to Platinum (documented)
 - [x] Verify points calculation with tier multipliers (code reviewed)
 - [x] Create comprehensive code documentation for tier system
+
+## PROFILE UI ENHANCEMENTS
+- [x] Add large font-size points display below points button (e.g., "5000")
+- [x] Add RUB unit label next to points value
+- [x] Add numeric labels to progress bar (0 and tier threshold)
+- [x] Add cumulative spending display below progress bar ("已累计消费: X / Y RUB")
+- [x] Ensure tier badge shows "铂金会员 (Platinum)" with silver-white metallic gradient
+- [x] Verify real-time data sync: update DB → refresh page → verify display
+- [x] Capture screenshot showing explicit numbers and progress values
