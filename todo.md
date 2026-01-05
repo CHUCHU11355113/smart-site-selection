@@ -822,3 +822,25 @@
 - [x] Final total: ¥73.50 - ¥51.45 = ¥22.05 (NOT ¥1)
 - [x] Low points balance: ¥30 < ¥51.45 → deduct ¥30
 - [x] Prevent negative: ¥10 - ¥7 (70%) = ¥3 ≥ 0
+
+## PRODUCTMODAL UI REDESIGN (Reference Image 2)
+
+### User Requirements
+- Modal should be narrower and taller (closer to full screen height)
+- All buttons should be smaller and more compact
+- Font sizes should be reduced across all sections
+- Layout must accommodate Russian text without overflow
+- Reference: Meituan-style compact design from user's screenshot
+
+### Tasks
+- [x] Adjust modal width from 92% to 85%
+- [x] Increase modal height from 65vh to 88vh
+- [x] Update section label font size to text-sm
+- [x] Update button text size to text-sm
+- [x] Update button padding to py-1.5 px-2.5 (py-2 px-3 for size/temp)
+- [x] Increase button border radius to rounded-lg
+- [x] Increase gap between buttons from gap-1 to gap-2
+- [x] Increase section spacing from space-y-1.5 to space-y-2
+- [x] Update bottom bar: larger price (text-xl), larger buttons (w-8 h-8)
+- [x] Update close button size to w-12 h-12
+- [x] Verify all 5 sections fit without scrolling

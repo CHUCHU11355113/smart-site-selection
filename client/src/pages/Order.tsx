@@ -333,23 +333,23 @@ function ProductModal({
       {/* Meituan Commercial-Grade Floating Card Modal */}
       <DialogContent 
         showCloseButton={false}
-        className="!top-[8%] !translate-y-0 w-[92%] !max-w-[400px] !rounded-[32px] shadow-2xl !p-0 !gap-0 overflow-hidden max-h-[85vh] flex flex-col"
+        className="!top-[5%] !translate-y-0 w-[85%] !max-w-[380px] !rounded-[24px] shadow-2xl !p-0 !gap-0 overflow-hidden max-h-[88vh] flex flex-col"
       >
         {/* Hidden DialogTitle for Accessibility */}
         <DialogTitle className="sr-only">{ml(product.names)}</DialogTitle>
 
         {/* Ultra-Compact Specifications Grid - No Scrolling */}
-        <div className="px-2 pt-2 pb-1 space-y-1.5">
+        <div className="px-3 pt-3 pb-1 space-y-2">
           
           {/* Size (份量) */}
           <div>
-            <h3 className="text-xs font-semibold text-gray-600 mb-0.5">份量</h3>
-            <div className="flex gap-1">
+            <h3 className="text-sm font-semibold text-gray-700 mb-1">份量</h3>
+            <div className="flex gap-2">
               {product.sizes?.map((size: any) => (
                 <button
                   key={size.id}
                   onClick={() => setSelectedSize(size.id)}
-                  className={`flex-1 py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
+                  className={`flex-1 py-2 px-3 rounded-lg border-2 transition-colors text-sm ${
                     selectedSize === size.id
                       ? "border-orange-500 bg-orange-50"
                       : "border-gray-200 bg-white"
@@ -367,13 +367,13 @@ function ProductModal({
           {/* Temperature (温度) */}
           {tempGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">温度</h3>
-              <div className="flex gap-1">
+              <h3 className="text-sm font-semibold text-gray-700 mb-1">温度</h3>
+              <div className="flex gap-2">
                 {tempGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedTemp(ml(opt.names))}
-                    className={`flex-1 py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
+                    className={`flex-1 py-2 px-3 rounded-lg border-2 transition-colors text-sm ${
                       selectedTemp === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -389,13 +389,13 @@ function ProductModal({
           {/* Ice Level (冰量) */}
           {iceGroup && selectedTemp === "Cold" && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">冰量</h3>
-              <div className="flex gap-1 flex-wrap">
+              <h3 className="text-sm font-semibold text-gray-700 mb-1">冰量</h3>
+              <div className="flex gap-2 flex-wrap">
                 {iceGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedIce(ml(opt.names))}
-                    className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
+                      className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
                       selectedIce === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -411,13 +411,13 @@ function ProductModal({
           {/* Sugar Level (糖度) */}
           {sugarGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">糖度</h3>
-              <div className="flex gap-1 flex-wrap">
+              <h3 className="text-sm font-semibold text-gray-700 mb-1">糖度</h3>
+              <div className="flex gap-2 flex-wrap">
                 {sugarGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedSugar(ml(opt.names))}
-                    className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
+                    className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
                       selectedSugar === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -433,8 +433,8 @@ function ProductModal({
           {/* Toppings (小料) */}
           {toppingsGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">小料</h3>
-              <div className="flex gap-1 flex-wrap">
+              <h3 className="text-sm font-semibold text-gray-700 mb-1">小料</h3>
+              <div className="flex gap-2 flex-wrap">
                 {toppingsGroup.options.map((opt: any) => {
                   const isNone = ml(opt.names) === "None" || ml(opt.names) === "无" || ml(opt.names) === "Без добавок";
                   const isSelected = isNone
@@ -455,7 +455,7 @@ function ProductModal({
                           );
                         }
                       }}
-                      className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
+                      className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
                         isSelected
                           ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                           : "border-gray-200 bg-white text-gray-700"
@@ -474,16 +474,16 @@ function ProductModal({
         </div>
 
         {/* Bottom Bar: Price + Add to Cart / Quantity Controls */}
-        <div className="px-3 py-2 bg-white border-t border-gray-100">
+        <div className="px-3 py-3 bg-white border-t border-gray-100">
           <div className="flex items-center justify-between">
             {/* Left: Price - Shows real-time preview with 2 decimal places */}
-            <div className="text-lg font-bold text-red-500">
+            <div className="text-xl font-bold text-red-500">
             ¥{unitPriceDisplay}
           </div>
 
           {/* Live Receipt Breakdown */}
           {selectedSize && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white/95 backdrop-blur-sm rounded-lg border border-gray-200 p-3 text-xs space-y-1 shadow-lg">
+            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white/95 backdrop-blur-sm rounded-lg border border-gray-200 p-2.5 text-xs space-y-0.5 shadow-lg">
               {/* Base Price */}
               <div className="flex justify-between text-gray-700">
                 <span>基础价：</span>
@@ -537,7 +537,7 @@ function ProductModal({
                 <Button
                   onClick={handleAddToCart}
                   disabled={!selectedSize}
-                  className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-1.5 font-medium rounded-full text-xs h-auto"
+                  className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-5 py-2 font-medium rounded-full text-sm h-auto"
                 >
                   加入购物车
                 </Button>
@@ -545,14 +545,14 @@ function ProductModal({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleQuantityChange(cartQuantity - 1)}
-                    className="w-7 h-7 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-base font-bold text-gray-900"
+                    className="w-8 h-8 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-lg font-bold text-gray-900"
                   >
                     -
                   </button>
                   <span className="w-5 text-center font-medium text-sm">{cartQuantity}</span>
                   <button
                     onClick={() => handleQuantityChange(cartQuantity + 1)}
-                    className="w-7 h-7 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-base font-bold text-gray-900"
+                    className="w-8 h-8 rounded-full bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-lg font-bold text-gray-900"
                   >
                     +
                   </button>
@@ -567,7 +567,7 @@ function ProductModal({
       {open && (
         <button
           onClick={onClose}
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm border border-gray-300 flex items-center justify-center hover:bg-white transition-all shadow-xl z-[60]"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white/95 backdrop-blur-sm border border-gray-300 flex items-center justify-center hover:bg-white transition-all shadow-xl z-[60]"
         >
           <X className="w-5 h-5 text-gray-500" />
         </button>
