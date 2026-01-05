@@ -412,20 +412,49 @@ function ProductModal({
           {sugarGroup && (
             <div>
               <h3 className="text-sm font-semibold text-gray-700 mb-1">糖度</h3>
-              <div className="flex gap-2 flex-wrap">
-                {sugarGroup.options.map((opt: any) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => setSelectedSugar(ml(opt.names))}
-                    className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
-                      selectedSugar === ml(opt.names)
-                        ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
-                        : "border-gray-200 bg-white text-gray-700"
-                    }`}
-                  >
-                    {ml(opt.names)}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                {/* First Row: Normal Sugar */}
+                <div className="flex gap-2">
+                  {sugarGroup.options
+                    .filter((opt: any) => {
+                      const name = ml(opt.names);
+                      return name.includes("正常") || name.includes("Normal") || name.includes("Обычный");
+                    })
+                    .map((opt: any) => (
+                      <button
+                        key={opt.id}
+                        onClick={() => setSelectedSugar(ml(opt.names))}
+                        className={`flex-1 py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
+                          selectedSugar === ml(opt.names)
+                            ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                            : "border-gray-200 bg-white text-gray-700"
+                        }`}
+                      >
+                        {ml(opt.names)}
+                      </button>
+                    ))}
+                </div>
+                {/* Second Row: Percentage Options (70%, 50%, 30%, 0%) */}
+                <div className="flex gap-2">
+                  {sugarGroup.options
+                    .filter((opt: any) => {
+                      const name = ml(opt.names);
+                      return !name.includes("正常") && !name.includes("Normal") && !name.includes("Обычный");
+                    })
+                    .map((opt: any) => (
+                      <button
+                        key={opt.id}
+                        onClick={() => setSelectedSugar(ml(opt.names))}
+                        className={`flex-1 py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
+                          selectedSugar === ml(opt.names)
+                            ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
+                            : "border-gray-200 bg-white text-gray-700"
+                        }`}
+                      >
+                        {ml(opt.names)}
+                      </button>
+                    ))}
+                </div>
               </div>
             </div>
           )}
@@ -455,7 +484,7 @@ function ProductModal({
                           );
                         }
                       }}
-                      className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
+                      className={`py-1.5 px-2.5 rounded-lg border-2 transition-colors text-xs ${
                         isSelected
                           ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                           : "border-gray-200 bg-white text-gray-700"
@@ -463,7 +492,7 @@ function ProductModal({
                     >
                       {ml(opt.names)}
                       {!isNone && parseFloat(opt.priceModifier) > 0 && (
-                        <span className="text-orange-500 ml-0.5">+¥{opt.priceModifier}</span>
+                        <span className="text-orange-500 ml-0.5 text-[10px]">+¥{opt.priceModifier}</span>
                       )}
                     </button>
                   );

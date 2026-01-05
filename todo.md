@@ -844,3 +844,18 @@
 - [x] Update bottom bar: larger price (text-xl), larger buttons (w-8 h-8)
 - [x] Update close button size to w-12 h-12
 - [x] Verify all 5 sections fit without scrolling
+
+## PRODUCTMODAL SUGAR LEVEL LAYOUT ADJUSTMENT
+
+### User Requirements
+- Sugar level section: "正常糖" (Обычный сахар) stays on first row alone
+- Second row: 70%, 50%, 30%, 无糖 (0%) arranged in one line
+- Toppings section: reduce font size to save space
+
+### Tasks
+- [x] Restructure sugar level section into two rows
+- [x] First row: "正常糖" button only (flex-1 for full width)
+- [x] Second row: 70%, 50%, 30%, 无糖 in flex layout (flex-1 for equal width)
+- [x] Reduce toppings button font size (text-sm → text-xs)
+- [x] Reduce price modifier font size (text-[10px])
+- [x] Verify all buttons fit properly without overflow
