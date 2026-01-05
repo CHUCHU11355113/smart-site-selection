@@ -238,3 +238,12 @@
 - [ ] Test coupon discount application in checkout
 - [x] Test points redemption flow (disabled for sale products - verified)
 - [ ] Verify complete payment flow works correctly
+
+## FLOATING BOTTOM BAR STYLING ADJUSTMENT (MEITUAN STYLE)
+- [x] Remove rounded corners from FloatingBottomBar (change to rectangular)
+- [x] Reduce transparency (make background more opaque)
+- [x] Change background to white with top border
+- [x] Keep layout: cart+price on left, checkout button on right
+- [x] Update colors: red price, yellow checkout button, red badge
+- [x] Test updated design with products in cart
+- [x] Capture screenshot of Meituan-style bottom bar
