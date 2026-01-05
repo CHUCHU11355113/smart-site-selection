@@ -33,6 +33,41 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
   const [isCouponDialogOpen, setIsCouponDialogOpen] = useState(false);
 
   const { data: coupons } = trpc.coupons.list.useQuery();
+  const utils = trpc.useUtils();
+
+  // Order creation mutation
+  const createOrderMutation = trpc.orders.create.useMutation({
+    onSuccess: (data) => {
+      // Clear cart
+      utils.cart.get.invalidate();
+      // Navigate to payment or order detail
+      if (total === 0) {
+        // Free order, go directly to order detail
+        window.location.href = `/orders/${data.orderId}`;
+      } else {
+        // Paid order, go to payment gateway
+        window.location.href = `/payment/${data.orderId}`;
+      }
+    },
+    onError: (error) => {
+      alert(`下单失败: ${error.message}`);
+    },
+  });
+
+  const handlePlaceOrder = () => {
+    if (!user) {
+      alert("请先登录");
+      return;
+    }
+
+    createOrderMutation.mutate({
+      prefixId: "P", // PWA orders
+      deliveryMethod: orderType,
+      deliveryAddressId: undefined, // TODO: Add address selection
+      couponId: selectedCoupon || undefined,
+      usePoints,
+    });
+  };
 
   // Calculate subtotal
   const subtotal = cart.reduce((sum, item) => {
@@ -74,6 +109,13 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
 
   // Calculate total
   const total = Math.max(0, subtotal + deliveryFee - discount - pointsDeduction);
+
+  // Auto-disable points when coupon is selected
+  useEffect(() => {
+    if (selectedCoupon) {
+      setUsePoints(false);
+    }
+  }, [selectedCoupon]);
 
   if (!isOpen) return null;
 
@@ -306,12 +348,15 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
             </div>
             <Button 
               className="w-full h-12 text-base font-bold bg-yellow-400 hover:bg-yellow-500 text-gray-900 shadow-lg"
-              onClick={() => {
-                // TODO: Implement order placement
-                alert("Order placement coming soon!");
-              }}
+              onClick={handlePlaceOrder}
+              disabled={createOrderMutation.isPending}
             >
-              {t("checkout.placeOrder")}
+              {createOrderMutation.isPending 
+                ? "处理中..." 
+                : total === 0 
+                  ? `确认下单 (免单) ¥${total.toFixed(2)}`
+                  : `立即支付 ¥${total.toFixed(2)}`
+              }
             </Button>
           </div>
         </div>

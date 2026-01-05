@@ -229,6 +229,10 @@ export const appRouter = router({
           productFlags
         );
 
+        // Calculate delivery fee
+        const deliveryFee = input.deliveryMethod === "delivery" ? 15 : 0;
+        totalAmount += deliveryFee;
+
         // Apply points redemption (full payment only) - only if allowed
         let pointsUsed = 0;
         const user = await db.getUserById(ctx.user.id);
@@ -247,6 +251,9 @@ export const appRouter = router({
         const sequence = await db.getDailyOrderSequence(input.prefixId);
         const dailySequenceId = sequence.toString().padStart(3, "0");
 
+        // Generate pickup code (4 digits)
+        const pickupCode = Math.floor(1000 + Math.random() * 9000).toString();
+
         // Validate delivery address if delivery method is selected
         if (input.deliveryMethod === "delivery" && !input.deliveryAddressId) {
           throw new Error("Delivery address is required for delivery orders");
@@ -257,9 +264,12 @@ export const appRouter = router({
           userId: ctx.user.id,
           prefixId: input.prefixId,
           dailySequenceId,
+          pickupCode,
           totalAmount: totalAmount.toFixed(2),
           discountAmount: discountAmount.toFixed(2),
+          deliveryFee: deliveryFee.toFixed(2),
           pointsUsed,
+          couponId: input.couponId,
           deliveryMethod: input.deliveryMethod,
           deliveryAddressId: input.deliveryAddressId,
         });

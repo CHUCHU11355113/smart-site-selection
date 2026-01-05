@@ -328,7 +328,7 @@ function ProductModal({
       {/* Meituan Commercial-Grade Floating Card Modal */}
       <DialogContent 
         showCloseButton={false}
-        className="!top-[8%] !translate-y-0 w-[92%] !max-w-[400px] !rounded-[32px] shadow-2xl !p-0 !gap-0 overflow-hidden"
+        className="!top-[8%] !translate-y-0 w-[92%] !max-w-[400px] !rounded-[32px] shadow-2xl !p-0 !gap-0 overflow-hidden max-h-[85vh] flex flex-col"
       >
         {/* Hidden DialogTitle for Accessibility */}
         <DialogTitle className="sr-only">{ml(product.names)}</DialogTitle>
@@ -338,8 +338,8 @@ function ProductModal({
           <h2 className="text-base font-bold text-gray-900">{ml(product.names)}</h2>
         </div>
 
-        {/* Ultra-Compact Specifications Grid - All in One Screen, Zero Scrolling */}
-        <div className="px-3 pb-1 space-y-2">
+        {/* Ultra-Compact Specifications Grid - Scrollable Content */}
+        <div className="px-3 pb-1 space-y-2 overflow-y-auto flex-1 min-h-0">
           
           {/* Size (份量) */}
           <div>

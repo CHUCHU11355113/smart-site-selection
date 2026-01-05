@@ -465,3 +465,75 @@
 - [x] Verify mutual exclusion: coupon selection disables points switch
 - [ ] Verify ProductModal is 92% width with 32px rounded corners
 - [ ] Verify clicking - in ProductModal updates background cart total in real-time
+
+
+## TASK 1: FIX PRODUCTMODAL BOTTOM BUTTON VISIBILITY
+- [x] Add max-h-[85vh] to DialogContent to prevent overflow
+- [x] Make product details section scrollable
+- [x] Ensure bottom button bar is always visible (fixed position)
+- [x] Test on different screen sizes (mobile, tablet, desktop)
+- [x] Verify add to cart button is clickable on all devices
+
+## TASK 2: IMPLEMENT PAYMENT PRE-AUTHORIZATION FLOW
+- [ ] Research Tinkoff Payment API documentation
+- [ ] Research Yookassa Payment API documentation
+- [ ] Design payment state machine: Hold → IIKO Sync → Capture/Void
+- [ ] Add payment provider selection in checkout drawer
+- [ ] Implement Hold Funds API call
+- [ ] Implement IIKO order submission (mock for now)
+- [ ] Implement Capture Funds on IIKO success
+- [ ] Implement Auto-Void on IIKO failure
+- [ ] Add payment status tracking in database
+- [ ] Create order confirmation page with pickup code
+- [ ] Test complete payment flow end-to-end
+
+## TASK 3: OPTIMIZE PWA OFFLINE EXPERIENCE
+- [ ] Test PWA installation on real iOS device
+- [ ] Test PWA installation on real Android device
+- [ ] Verify offline page displays when network is unavailable
+- [ ] Test service worker caching for static assets
+- [ ] Test API request fallback when offline
+- [ ] Verify version update notification appears after deployment
+- [ ] Test "Reload to Update" button functionality
+- [ ] Measure app load time in offline mode
+- [ ] Add offline indicator in UI
+- [ ] Document PWA installation instructions for users
+
+
+## PAYMENT FLOW IMPLEMENTATION (COMPLETE CHECKOUT PROCESS)
+- [ ] Add "立即支付 ¥XX.XX" button at bottom of CheckoutDrawer
+- [ ] Button text must show final amount after all discounts
+- [ ] Create orders table schema with fields: orderNumber, userId, totalAmount, discountAmount, pointsUsed, status, pickupCode
+- [ ] Implement order.create tRPC mutation
+- [ ] Generate order number with format: P[YYYYMMDD][sequence] (e.g., P202601050001)
+- [ ] Generate 4-digit pickup code for order
+- [ ] Save order items, selected coupon, points redemption to database
+- [ ] Create PaymentGateway page (mock Tinkoff payment interface)
+- [ ] Add "支付成功" and "支付失败" buttons in mock payment page
+- [ ] Create OrderDetail page showing pickup code, order status, discount details
+- [ ] Implement navigation: CheckoutDrawer → PaymentGateway → OrderDetail
+- [ ] Clear cart after successful order creation
+- [ ] Test complete flow: select coupon → pay → see order detail with pickup code
+
+
+## SCHEMA ADAPTATION & PAYMENT FLOW FIX (CRITICAL)
+- [ ] Verify orders table has all required fields: totalAmount, discountAmount, pointsUsed, paymentStatus, deliveryFee, pickupCode, couponId
+- [ ] Verify orderItems table has selectedSpecs field for customizations
+- [ ] Ensure payment button shows correct final amount: "立即支付 ¥XX.XX"
+- [ ] Test order creation: click payment button → insert into orders table
+- [ ] Verify total_amount reflects all discounts (coupon + points)
+- [ ] Test payment status update: PENDING → CAPTURED after payment success
+- [ ] Verify tier upgrade logic triggers after successful payment
+- [ ] Demonstrate complete flow: select product → apply coupon → use points → pay → check database
+
+
+## FRONTEND PAYMENT FLOW COMPLETION (FINAL MILE)
+- [x] Fix CheckoutDrawer payment button: show real-time total amount "立即支付 ¥XX.XX"
+- [x] Ensure button is always visible (position: fixed at bottom)
+- [x] Create OrderDetail page: display order ID, pickup code, status, discount details
+- [x] Create payment success redirect logic
+- [x] Add OrderDetail route to App.tsx (/orders/:id)
+- [ ] Verify atomic transaction: deduct points + add cumulative spent + tier upgrade + earn points in single transaction
+- [ ] Test complete PWA flow: add product → apply discount → click pay → verify database → see order detail
+- [x] Ensure local state calculation matches backend total_amount
+- [ ] Test on real device: click payment button → see success page → verify order in database

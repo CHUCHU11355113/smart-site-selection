@@ -274,9 +274,12 @@ export async function createOrder(orderData: {
   userId: number;
   prefixId: string;
   dailySequenceId: string;
+  pickupCode: string;
   totalAmount: string;
   discountAmount?: string;
+  deliveryFee?: string;
   pointsUsed?: number;
+  couponId?: number;
   deliveryMethod: "pickup" | "delivery";
   deliveryAddressId?: number;
 }) {

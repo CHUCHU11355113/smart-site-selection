@@ -115,10 +115,13 @@ export const orders = mysqlTable("orders", {
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   prefixId: varchar("prefixId", { length: 1 }).notNull(), // T, P, K, M
   dailySequenceId: varchar("dailySequenceId", { length: 10 }).notNull(),
+  pickupCode: varchar("pickupCode", { length: 10 }).notNull(),
   status: mysqlEnum("status", ["PENDING", "AUTHORIZED", "CAPTURED", "VOIDED", "FAILED"]).default("PENDING").notNull(),
   totalAmount: decimal("totalAmount", { precision: 10, scale: 2 }).notNull(),
   discountAmount: decimal("discountAmount", { precision: 10, scale: 2 }).default("0.00").notNull(),
+  deliveryFee: decimal("deliveryFee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   pointsUsed: int("pointsUsed").default(0).notNull(),
+  couponId: int("couponId").references(() => coupons.id),
   paymentGatewayTxId: varchar("paymentGatewayTxId", { length: 255 }),
   iikoOrderId: varchar("iikoOrderId", { length: 255 }),
   deliveryMethod: mysqlEnum("deliveryMethod", ["pickup", "delivery"]).default("pickup").notNull(),
@@ -204,3 +207,4 @@ export const userAddresses = mysqlTable("userAddresses", {
 
 export type UserAddress = typeof userAddresses.$inferSelect;
 export type InsertUserAddress = typeof userAddresses.$inferInsert;
+
