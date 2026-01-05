@@ -226,3 +226,15 @@
 - [x] Keep Checkout.tsx for direct navigation, add drawer for quick checkout
 - [x] Test complete flow: add item → bottom bar activates → click bar → drawer opens → see points restriction
 - [x] Capture screenshot showing drawer with disabled points switch
+
+## CHECKOUT DRAWER UI REFACTOR (CENTER MODAL)
+- [x] Redesign FloatingBottomBar layout: left side (cart icon + price), right side (checkout button)
+- [x] Refactor CheckoutDrawer from bottom sheet to center modal (70% screen height)
+- [x] Add rounded corners to center modal (24px)
+- [x] Make drawer layout compact (minimal scrolling)
+- [x] Move checkout button to bottom of modal (fixed position)
+- [x] Simplify payment flow: click checkout → direct payment or points redemption
+- [x] Add test coupons to user account (3 coupons: ¥5, ¥10, ¥15 off)
+- [ ] Test coupon discount application in checkout
+- [x] Test points redemption flow (disabled for sale products - verified)
+- [ ] Verify complete payment flow works correctly

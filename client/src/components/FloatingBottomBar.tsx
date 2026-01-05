@@ -28,33 +28,44 @@ export default function FloatingBottomBar({ itemCount, totalAmount, onClick }: F
       }`}
       onClick={handleClick}
     >
-      <div className="flex items-center justify-between px-6 py-4">
-        {/* Left: Cart Icon + Item Count */}
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between px-4 py-3">
+        {/* Left: Cart Icon + Price */}
+        <div className="flex items-center gap-4">
           <div className={`relative ${isActive ? "text-white" : "text-gray-500"}`}>
-            <ShoppingCart className="w-6 h-6" />
+            <ShoppingCart className="w-7 h-7" />
             {itemCount > 0 && (
               <div className="absolute -top-2 -right-2 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center">
                 <span className="text-xs font-bold text-gray-900">{itemCount}</span>
               </div>
             )}
           </div>
-          <span className={`text-sm font-medium ${isActive ? "text-white" : "text-gray-500"}`}>
-            {isActive ? t("order.viewCart") : t("order.noItemsSelected")}
-          </span>
+          <div className={`${isActive ? "text-white" : "text-gray-500"}`}>
+            {isActive ? (
+              <>
+                <div className="text-xs opacity-80">{t("order.total")}</div>
+                <div className="text-2xl font-bold">¥{totalAmount.toFixed(2)}</div>
+              </>
+            ) : (
+              <div className="text-sm font-medium">{t("order.noItemsSelected")}</div>
+            )}
+          </div>
         </div>
 
-        {/* Right: Total Amount */}
-        <div className={`text-right ${isActive ? "text-white" : "text-gray-500"}`}>
-          {isActive ? (
-            <>
-              <div className="text-xs opacity-80">{t("order.total")}</div>
-              <div className="text-xl font-bold">¥{totalAmount.toFixed(2)}</div>
-            </>
-          ) : (
-            <div className="text-sm">{t("order.addItemsToStart")}</div>
-          )}
-        </div>
+        {/* Right: Checkout Button */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleClick();
+          }}
+          className={`px-8 py-3 rounded-full font-bold text-base transition-all ${
+            isActive
+              ? "bg-white text-pink-600 hover:bg-pink-50 shadow-lg"
+              : "bg-gray-400 text-gray-600 cursor-not-allowed"
+          }`}
+          disabled={!isActive}
+        >
+          {t("order.checkout")}
+        </button>
       </div>
 
       {/* Pulse Animation when active */}

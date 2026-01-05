@@ -79,22 +79,17 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
     <>
       {/* Backdrop with Blur */}
       <div 
-        className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+        className="fixed inset-0 bg-black/30 backdrop-blur-md z-40 transition-opacity duration-300 flex items-center justify-center"
         onClick={onClose}
-      />
-
-      {/* Bottom Sheet Drawer */}
-      <div className="fixed inset-x-0 bottom-0 z-50 animate-slide-up">
+      >
+        {/* Center Modal (70% height) */}
         <div 
-          className="bg-white rounded-t-[32px] shadow-2xl max-h-[67vh] overflow-y-auto"
+          className="bg-white rounded-3xl shadow-2xl w-[90%] max-w-2xl h-[70vh] flex flex-col"
           style={{
-            boxShadow: "0 -10px 40px rgba(0, 0, 0, 0.15)",
+            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.3)",
           }}
+          onClick={(e) => e.stopPropagation()}
         >
-          {/* Drag Handle */}
-          <div className="flex justify-center pt-3 pb-2">
-            <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
-          </div>
 
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-3 border-b">
@@ -107,7 +102,8 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
             </button>
           </div>
 
-          <div className="px-6 py-4 space-y-6">
+          {/* Scrollable Content Area */}
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             {/* Order Items */}
             <Card className="p-4">
               <h3 className="font-semibold mb-3">{t("checkout.orderItems")}</h3>
@@ -251,9 +247,12 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
               </div>
             </Card>
 
-            {/* Place Order Button */}
+          </div>
+
+          {/* Fixed Bottom: Place Order Button */}
+          <div className="border-t px-6 py-4 bg-white rounded-b-3xl">
             <Button 
-              className="w-full h-12 text-lg bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700"
+              className="w-full h-14 text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 shadow-lg"
               onClick={() => {
                 // TODO: Implement order placement
                 alert("Order placement coming soon!");
@@ -264,20 +263,6 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes slide-up {
-          from {
-            transform: translateY(100%);
-          }
-          to {
-            transform: translateY(0);
-          }
-        }
-        .animate-slide-up {
-          animation: slide-up 0.3s ease-out;
-        }
-      `}</style>
     </>
   );
 }

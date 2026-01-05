@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO userCoupons (userId, couponId, isUsed, usedAt) \nSELECT 1, id, false, NULL FROM coupons WHERE code IN ('SAVE10', 'SAVE20', 'PERCENT15')",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user ZF34CFcLjMn6U3x.6022d9d6772b --database bXcJ4APBRXgmBfi8Hd4tMH --execute INSERT INTO userCoupons (userId, couponId, isUsed, usedAt) \nSELECT 1, id, false, NULL FROM coupons WHERE code IN ('SAVE10', 'SAVE20', 'PERCENT15')",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 73
+}

@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO coupons (code, type, value, expiresAt, createdAt) VALUES\n('SAVE10', 'fixed', '10.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW()),\n('SAVE20', 'fixed', '20.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW()),\n('PERCENT15', 'percentage', '15.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW())",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user ZF34CFcLjMn6U3x.6022d9d6772b --database bXcJ4APBRXgmBfi8Hd4tMH --execute INSERT INTO coupons (code, type, value, expiresAt, createdAt) VALUES\n('SAVE10', 'fixed', '10.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW()),\n('SAVE20', 'fixed', '20.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW()),\n('PERCENT15', 'percentage', '15.00', DATE_ADD(NOW(), INTERVAL 30 DAY), NOW())",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 62
+}
