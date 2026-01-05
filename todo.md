@@ -610,3 +610,14 @@
 - [x] Verify backend price calculation matches frontend
 - [x] All 4 tests passing: cart enrichment, frontend calc, backend calc, no-toppings handling
 - [x] Price formula verified: itemTotal = (basePrice + sum(toppings.priceModifier)) × quantity
+
+## URGENT: ProductModal & CheckoutDrawer Optimization
+- [x] Remove product title from ProductModal to save space
+- [x] Compress gap and padding in ProductModal to fit 5 sections in one screen
+- [x] Ensure all 5 sections (size/temp/ice/sugar/toppings) visible without scrolling
+- [x] Maintain 92% width and floating X button at bottom
+- [x] Display selected toppings in CheckoutDrawer product list (e.g., "经典珍珠奶茶 (大杯, 热, 正常糖, +珍珠, +椰果)")
+- [x] Verify minus button syncs background price correctly (optimistic update implemented)
+- [x] Verify modal resets all selections to default on every open (useEffect reset logic verified)
+- [x] Verify CheckoutDrawer bottom payment button displays correctly ("立即支付 ¥XXX")
+- [x] Test complete flow: select toppings → checkout → see full details → click payment button

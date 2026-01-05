@@ -250,6 +250,14 @@ export default function CheckoutDrawer({ isOpen, onClose, cart, onQuantityChange
                       {ml(item.size?.names)} | {item.selectedSpecs.temperature || "冷"}
                       {item.selectedSpecs.ice && ` | ${item.selectedSpecs.ice}`}
                       {item.selectedSpecs.sugar && ` | ${item.selectedSpecs.sugar}`}
+                      {item.selectedSpecs?.toppings && Array.isArray(item.selectedSpecs.toppings) && item.selectedSpecs.toppings.length > 0 && (() => {
+                        const toppingIds = item.selectedSpecs.toppings as number[];
+                        const toppingNames = toppingIds.map((toppingId) => {
+                          const topping = item.product?.toppings?.find((t: any) => t.id === toppingId);
+                          return topping ? ml(topping.names) : null;
+                        }).filter(Boolean);
+                        return toppingNames.length > 0 ? ` | +${toppingNames.join(', +')}` : '';
+                      })()}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <button

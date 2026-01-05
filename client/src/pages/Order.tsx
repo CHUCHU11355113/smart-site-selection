@@ -355,24 +355,19 @@ function ProductModal({
       >
         {/* Hidden DialogTitle for Accessibility */}
         <DialogTitle className="sr-only">{ml(product.names)}</DialogTitle>
-        
-        {/* Product Title */}
-        <div className="px-3 pt-3 pb-1">
-          <h2 className="text-base font-bold text-gray-900">{ml(product.names)}</h2>
-        </div>
 
-        {/* Ultra-Compact Specifications Grid - Scrollable Content */}
-        <div className="px-3 pb-1 space-y-2 overflow-y-auto flex-1 min-h-0">
+        {/* Ultra-Compact Specifications Grid - No Scrolling */}
+        <div className="px-2 pt-2 pb-1 space-y-1.5">
           
           {/* Size (份量) */}
           <div>
-            <h3 className="text-xs font-semibold text-gray-600 mb-1">份量</h3>
-            <div className="flex gap-1.5">
+            <h3 className="text-xs font-semibold text-gray-600 mb-0.5">份量</h3>
+            <div className="flex gap-1">
               {product.sizes?.map((size: any) => (
                 <button
                   key={size.id}
                   onClick={() => setSelectedSize(size.id)}
-                  className={`flex-1 py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
+                  className={`flex-1 py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
                     selectedSize === size.id
                       ? "border-orange-500 bg-orange-50"
                       : "border-gray-200 bg-white"
@@ -390,13 +385,13 @@ function ProductModal({
           {/* Temperature (温度) */}
           {tempGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-1">温度</h3>
-              <div className="flex gap-1.5">
+              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">温度</h3>
+              <div className="flex gap-1">
                 {tempGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedTemp(ml(opt.names))}
-                    className={`flex-1 py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
+                    className={`flex-1 py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
                       selectedTemp === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -412,13 +407,13 @@ function ProductModal({
           {/* Ice Level (冰量) */}
           {iceGroup && selectedTemp === "Cold" && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-1">冰量</h3>
-              <div className="flex gap-1.5 flex-wrap">
+              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">冰量</h3>
+              <div className="flex gap-1 flex-wrap">
                 {iceGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedIce(ml(opt.names))}
-                    className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
+                    className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
                       selectedIce === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -434,13 +429,13 @@ function ProductModal({
           {/* Sugar Level (糖度) */}
           {sugarGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-1">糖度</h3>
-              <div className="flex gap-1.5 flex-wrap">
+              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">糖度</h3>
+              <div className="flex gap-1 flex-wrap">
                 {sugarGroup.options.map((opt: any) => (
                   <button
                     key={opt.id}
                     onClick={() => setSelectedSugar(ml(opt.names))}
-                    className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
+                    className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
                       selectedSugar === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -456,8 +451,8 @@ function ProductModal({
           {/* Toppings (小料) */}
           {toppingsGroup && (
             <div>
-              <h3 className="text-xs font-semibold text-gray-600 mb-1">小料</h3>
-              <div className="flex gap-1.5 flex-wrap">
+              <h3 className="text-xs font-semibold text-gray-600 mb-0.5">小料</h3>
+              <div className="flex gap-1 flex-wrap">
                 {toppingsGroup.options.map((opt: any) => {
                   const isNone = ml(opt.names) === "None" || ml(opt.names) === "无" || ml(opt.names) === "Без добавок";
                   const isSelected = isNone
@@ -478,7 +473,7 @@ function ProductModal({
                           );
                         }
                       }}
-                      className={`py-1.5 px-2 rounded-md border-2 transition-colors text-xs ${
+                      className={`py-1 px-1.5 rounded-md border-2 transition-colors text-xs ${
                         isSelected
                           ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                           : "border-gray-200 bg-white text-gray-700"
