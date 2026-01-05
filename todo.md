@@ -878,3 +878,17 @@
 - [x] Reduce container padding (pt-3 → pt-2.5)
 - [x] Reduce section spacing (space-y-2 → space-y-1.5)
 - [x] Verify all Russian text fits without overflow
+
+## PRODUCTMODAL HEIGHT AND BUTTON SIZE ADJUSTMENTS
+
+### User Requirements
+- Increase overall modal height by ~20% (88vh → ~95vh)
+- Reduce sugar level second row (70%/50%/30%/无糖) button size (smaller padding and font)
+- Reduce temperature button height (shorter buttons)
+
+### Tasks
+- [x] Increase modal max-height from 88vh to 95vh (~20% increase)
+- [x] Reduce sugar second row button padding (py-1 px-2 → py-0.5 px-1.5)
+- [x] Reduce sugar second row button font (text-xs → text-[11px])
+- [x] Reduce temperature button padding (py-1.5 px-2.5 → py-1 px-2.5)
+- [x] Verify all content fits properly with new dimensions

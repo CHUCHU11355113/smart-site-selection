@@ -333,7 +333,7 @@ function ProductModal({
       {/* Meituan Commercial-Grade Floating Card Modal */}
       <DialogContent 
         showCloseButton={false}
-        className="!top-[5%] !translate-y-0 w-[85%] !max-w-[380px] !rounded-[24px] shadow-2xl !p-0 !gap-0 overflow-hidden max-h-[88vh] flex flex-col"
+        className="!top-[5%] !translate-y-0 w-[85%] !max-w-[380px] !rounded-[24px] shadow-2xl !p-0 !gap-0 overflow-hidden max-h-[95vh] flex flex-col"
       >
         {/* Hidden DialogTitle for Accessibility */}
         <DialogTitle className="sr-only">{ml(product.names)}</DialogTitle>
@@ -373,7 +373,7 @@ function ProductModal({
                   <button
                     key={opt.id}
                     onClick={() => setSelectedTemp(ml(opt.names))}
-                    className={`flex-1 py-1.5 px-2.5 rounded-lg border-2 transition-colors text-xs ${
+                    className={`flex-1 py-1 px-2.5 rounded-lg border-2 transition-colors text-xs ${
                       selectedTemp === ml(opt.names)
                         ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                         : "border-gray-200 bg-white text-gray-700"
@@ -445,7 +445,7 @@ function ProductModal({
                       <button
                         key={opt.id}
                         onClick={() => setSelectedSugar(ml(opt.names))}
-                        className={`flex-1 py-1.5 px-2.5 rounded-lg border-2 transition-colors text-sm ${
+                        className={`flex-1 py-0.5 px-1.5 rounded-lg border-2 transition-colors text-[11px] ${
                           selectedSugar === ml(opt.names)
                             ? "border-orange-500 bg-orange-50 text-orange-600 font-medium"
                             : "border-gray-200 bg-white text-gray-700"
