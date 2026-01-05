@@ -283,3 +283,14 @@
 - [x] Remove top-right close button
 - [x] Test: add to cart → see quantity controls → adjust quantity → see price update
 - [x] Test: transparent background shows checkout page content behind modal
+
+## PRODUCTMODAL POSITIONING & REAL-TIME SYNC OPTIMIZATION
+- [x] Move ProductModal up to leave space at bottom for background cart bar visibility
+- [x] Adjust modal max-height to ensure background cart bar is always visible
+- [x] Implement real-time price sync: modal selections update background cart total
+- [x] Add animation/flash effect to background cart price when it updates
+- [x] Keep modal open after clicking "Add to Cart" (do not auto-close)
+- [x] Move close button from bottom-center to floating position between modal and cart bar
+- [x] Test: select size in modal → see background cart price update in real-time
+- [x] Test: click + in modal → see background cart price flash and update
+- [x] Test: add to cart → modal stays open, button switches to quantity controls

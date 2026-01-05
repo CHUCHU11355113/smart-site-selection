@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import BottomNav from "@/components/BottomNav";
@@ -17,6 +17,7 @@ export default function Order() {
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [modalPreviewPrice, setModalPreviewPrice] = useState(0);
 
   const { data: categories } = trpc.categories.list.useQuery();
   const { data: products } = trpc.products.list.useQuery();
@@ -25,8 +26,9 @@ export default function Order() {
   const addToCartMutation = trpc.cart.add.useMutation({
     onSuccess: () => {
       utils.cart.get.invalidate();
-      setModalOpen(false);
-      setSelectedProduct(null);
+      // Keep modal open after adding to cart
+      // setModalOpen(false);
+      // setSelectedProduct(null);
     },
   });
 
@@ -143,16 +145,20 @@ export default function Order() {
         onClose={() => {
           setModalOpen(false);
           setSelectedProduct(null);
+          setModalPreviewPrice(0);
         }}
         onAddToCart={(data) => {
           addToCartMutation.mutate(data);
+        }}
+        onPriceChange={(price) => {
+          setModalPreviewPrice(price);
         }}
       />
 
       {/* Floating Bottom Bar */}
       <FloatingBottomBar
         itemCount={cartItemCount}
-        totalAmount={cartTotal}
+        totalAmount={cartTotal + modalPreviewPrice}
         onClick={() => setDrawerOpen(true)}
       />
 
@@ -174,11 +180,13 @@ function ProductModal({
   open,
   onClose,
   onAddToCart,
+  onPriceChange,
 }: {
   product: any;
   open: boolean;
   onClose: () => void;
   onAddToCart: (data: any) => void;
+  onPriceChange?: (price: number) => void;
 }) {
   const { t, ml } = useLanguage();
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
@@ -197,20 +205,18 @@ function ProductModal({
     },
   });
 
-  if (!product) return null;
-
-  // Check if this product is already in cart
+  // Calculate price values (safe to do before checking product)
   const cartItem = cart?.find(
     (item) => item.productId === product?.id && item.sizeId === selectedSize
   );
   const cartQuantity = cartItem?.quantity || 0;
 
-  const tempGroup = product.specifications?.find((g: any) => ml(g.names) === "Temperature" || g.names.en === "Temperature");
-  const iceGroup = product.specifications?.find((g: any) => ml(g.names) === "Ice Level" || g.names.en === "Ice Level");
-  const sugarGroup = product.specifications?.find((g: any) => ml(g.names) === "Sugar Level" || g.names.en === "Sugar Level");
-  const toppingsGroup = product.specifications?.find((g: any) => ml(g.names) === "Toppings" || g.names.en === "Toppings");
+  const tempGroup = product?.specifications?.find((g: any) => ml(g.names) === "Temperature" || g.names.en === "Temperature");
+  const iceGroup = product?.specifications?.find((g: any) => ml(g.names) === "Ice Level" || g.names.en === "Ice Level");
+  const sugarGroup = product?.specifications?.find((g: any) => ml(g.names) === "Sugar Level" || g.names.en === "Sugar Level");
+  const toppingsGroup = product?.specifications?.find((g: any) => ml(g.names) === "Toppings" || g.names.en === "Toppings");
 
-  const selectedSizeData = product.sizes?.find((s: any) => s.id === selectedSize);
+  const selectedSizeData = product?.sizes?.find((s: any) => s.id === selectedSize);
   const basePrice = selectedSizeData ? parseFloat(selectedSizeData.price) : 0;
   
   const toppingsPrice = selectedToppings.reduce((sum, toppingId) => {
@@ -220,6 +226,21 @@ function ProductModal({
 
   const unitPrice = basePrice + toppingsPrice;
   const totalPrice = unitPrice * (cartQuantity || 1);
+
+  // Notify parent component of price changes (MUST be before conditional return)
+  useEffect(() => {
+    if (onPriceChange && selectedSize && product) {
+      // Only report price if product is not yet in cart (cartQuantity === 0)
+      // If already in cart, the price is already included in cartTotal
+      if (cartQuantity === 0) {
+        onPriceChange(unitPrice);
+      } else {
+        onPriceChange(0);
+      }
+    }
+  }, [unitPrice, cartQuantity, selectedSize, onPriceChange, product]);
+
+  if (!product) return null;
 
   const handleAddToCart = () => {
     if (!selectedSize) return;

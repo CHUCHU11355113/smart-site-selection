@@ -1,5 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useState, useEffect } from "react";
 
 interface FloatingBottomBarProps {
   itemCount: number;
@@ -9,8 +10,20 @@ interface FloatingBottomBarProps {
 
 export default function FloatingBottomBar({ itemCount, totalAmount, onClick }: FloatingBottomBarProps) {
   const { t } = useLanguage();
+  const [prevAmount, setPrevAmount] = useState(totalAmount);
+  const [isAnimating, setIsAnimating] = useState(false);
   
   const isActive = itemCount > 0;
+
+  // Trigger animation when price changes
+  useEffect(() => {
+    if (totalAmount !== prevAmount && totalAmount > 0) {
+      setIsAnimating(true);
+      const timer = setTimeout(() => setIsAnimating(false), 600);
+      setPrevAmount(totalAmount);
+      return () => clearTimeout(timer);
+    }
+  }, [totalAmount, prevAmount]);
   
   const handleClick = () => {
     console.log("FloatingBottomBar clicked, isActive:", isActive);
@@ -39,7 +52,11 @@ export default function FloatingBottomBar({ itemCount, totalAmount, onClick }: F
             {isActive ? (
               <>
                 <div className="text-xs text-gray-500">{t("order.total")}</div>
-                <div className="text-xl font-bold text-red-600">¥{totalAmount.toFixed(2)}</div>
+                <div className={`text-xl font-bold text-red-600 transition-all duration-300 ${
+                  isAnimating ? "scale-125 text-orange-500" : "scale-100"
+                }`}>
+                  ¥{totalAmount.toFixed(2)}
+                </div>
               </>
             ) : (
               <div className="text-sm font-medium">{t("order.noItemsSelected")}</div>
