@@ -10,6 +10,7 @@ import Mall from "./pages/Mall";
 import Orders from "./pages/Orders";
 import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout";
+import Addresses from "./pages/Addresses";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path={"/orders"} component={Orders} />
       <Route path={"/profile"} component={Profile} />
       <Route path={"/checkout"} component={Checkout} />
+      <Route path={"/addresses"} component={Addresses} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

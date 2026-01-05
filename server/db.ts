@@ -134,6 +134,26 @@ export async function updateUserPoints(userId: number, pointsDelta: number) {
     .where(eq(users.id, userId));
 }
 
+export async function updateUserCumulativeSpent(userId: number, amount: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({ cumulativeSpent: sql`${users.cumulativeSpent} + ${amount}` })
+    .where(eq(users.id, userId));
+}
+
+export async function updateUserTier(userId: number, tier: "bronze" | "silver" | "gold" | "platinum") {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({ tier })
+    .where(eq(users.id, userId));
+}
+
 // ============= CATEGORY MANAGEMENT =============
 
 export async function getAllCategories(): Promise<Category[]> {
@@ -258,6 +278,7 @@ export async function createOrder(orderData: {
   discountAmount?: string;
   pointsUsed?: number;
   deliveryMethod: "pickup" | "delivery";
+  deliveryAddressId?: number;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -402,6 +423,76 @@ export async function getUserAddresses(userId: number): Promise<UserAddress[]> {
   if (!db) return [];
 
   return await db.select().from(userAddresses).where(eq(userAddresses.userId, userId));
+}
+
+export async function createUserAddress(data: {
+  userId: number;
+  recipientName: string;
+  label?: string;
+  fullAddress: string;
+  postalCode?: string;
+  phoneNumber: string;
+  isDefault?: boolean;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // If this is set as default, unset all other defaults for this user
+  if (data.isDefault) {
+    await db
+      .update(userAddresses)
+      .set({ isDefault: false })
+      .where(eq(userAddresses.userId, data.userId));
+  }
+
+  const result = await db.insert(userAddresses).values(data);
+  return result[0].insertId;
+}
+
+export async function updateUserAddress(
+  addressId: number,
+  userId: number,
+  data: {
+    recipientName?: string;
+    label?: string;
+    fullAddress?: string;
+    postalCode?: string;
+    phoneNumber?: string;
+    isDefault?: boolean;
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // If this is set as default, unset all other defaults for this user
+  if (data.isDefault) {
+    await db
+      .update(userAddresses)
+      .set({ isDefault: false })
+      .where(eq(userAddresses.userId, userId));
+  }
+
+  await db
+    .update(userAddresses)
+    .set(data)
+    .where(and(eq(userAddresses.id, addressId), eq(userAddresses.userId, userId)));
+}
+
+export async function deleteUserAddress(addressId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .delete(userAddresses)
+    .where(and(eq(userAddresses.id, addressId), eq(userAddresses.userId, userId)));
+}
+
+export async function getUserAddressById(addressId: number): Promise<UserAddress | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(userAddresses).where(eq(userAddresses.id, addressId));
+  return result[0];
 }
 
 

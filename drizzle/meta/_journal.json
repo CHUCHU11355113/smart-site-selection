@@ -15,6 +15,27 @@
       "when": 1767573493272,
       "tag": "0001_tired_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1767576768893,
+      "tag": "0002_rare_unus",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1767577043493,
+      "tag": "0003_pale_ben_urich",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1767577386993,
+      "tag": "0004_solid_lady_mastermind",
+      "breakpoints": true
     }
   ]
 }

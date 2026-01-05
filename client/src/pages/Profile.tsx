@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import BottomNav from "@/components/BottomNav";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -15,6 +16,7 @@ import { Settings, MapPin, Award, Heart, HelpCircle, LogOut, Globe, Bell } from 
 import { getLoginUrl } from "@/const";
 
 export default function Profile() {
+  const [, setLocation] = useLocation();
   const { t, language, setLanguage } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
   const { data: coupons } = trpc.coupons.list.useQuery(undefined, { enabled: isAuthenticated });
@@ -62,11 +64,52 @@ export default function Profile() {
         </div>
 
         <div className="flex flex-col items-center text-white">
-          <div className="w-20 h-20 rounded-full bg-white/30 backdrop-blur-sm flex items-center justify-center text-2xl font-bold mb-3">
+          <div className="w-20 h-20 rounded-full bg-white/30 backdrop-blur-sm flex items-center justify-center text-2xl font-bold mb-3 relative">
             {user?.name?.charAt(0) || "U"}
+            {/* Tier Badge */}
+            <div className="absolute -bottom-2 -right-2 px-3 py-1 rounded-full text-xs font-bold shadow-lg"
+              style={{
+                background: user?.tier === 'platinum' ? 'linear-gradient(135deg, #E5E4E2 0%, #BCC6CC 100%)' :
+                           user?.tier === 'gold' ? 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)' :
+                           user?.tier === 'silver' ? 'linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%)' :
+                           'linear-gradient(135deg, #CD7F32 0%, #8B4513 100%)',
+                color: user?.tier === 'platinum' || user?.tier === 'silver' ? '#333' : '#FFF'
+              }}>
+              {user?.tier?.toUpperCase() || 'BRONZE'}
+            </div>
           </div>
           <h2 className="text-xl font-semibold">{user?.name || "User"}</h2>
           <p className="text-sm text-white/80">ID: {user?.id}</p>
+          
+          {/* Tier Progress Bar */}
+          <div className="mt-4 w-full max-w-xs">
+            <div className="flex justify-between text-xs text-white/90 mb-1">
+              <span>{t("profile.currentTier")}: {user?.tier?.toUpperCase() || 'BRONZE'}</span>
+              <span>
+                {user?.tier === 'platinum' ? t("profile.maxTier") : t("profile.nextTier")}
+              </span>
+            </div>
+            <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, ((parseFloat(user?.cumulativeSpent || '0') % 
+                    (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) / 
+                    (user?.tier === 'gold' ? 20000 : user?.tier === 'silver' ? 8000 : 2000)) * 100)}%`,
+                  background: 'linear-gradient(90deg, #FFF 0%, #FFD700 100%)'
+                }}
+              />
+            </div>
+            <p className="text-xs text-white/80 mt-1 text-center">
+              {user?.tier === 'platinum' 
+                ? `🎉 ${t("profile.maxTierReached")}`
+                : `¥${parseFloat(user?.cumulativeSpent || '0').toFixed(0)} / ¥${
+                    user?.tier === 'gold' ? '20,000' : 
+                    user?.tier === 'silver' ? '8,000' : '2,000'
+                  }`
+              }
+            </p>
+          </div>
         </div>
       </div>
 
@@ -92,7 +135,7 @@ export default function Profile() {
 
       {/* Menu Items */}
       <div className="px-4 space-y-2">
-        <MenuButton icon={MapPin} label={t("profile.myAddresses")} onClick={() => {}} />
+        <MenuButton icon={MapPin} label={t("profile.myAddresses")} onClick={() => setLocation("/addresses")} />
         <MenuButton
           icon={Award}
           label={t("profile.kolCenter")}

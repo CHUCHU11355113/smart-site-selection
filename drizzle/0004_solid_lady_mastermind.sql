@@ -1,0 +1,1 @@
+ALTER TABLE `users` MODIFY COLUMN `tier` enum('bronze','silver','gold','platinum') NOT NULL DEFAULT 'bronze';

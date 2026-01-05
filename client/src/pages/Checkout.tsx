@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -21,6 +21,17 @@ export default function Checkout() {
 
   const { data: cart } = trpc.cart.get.useQuery();
   const { data: coupons } = trpc.coupons.list.useQuery();
+
+  // Check if cart contains special products (on-sale or promotional)
+  const hasSpecialProducts = cart?.some((item) => {
+    return item.product?.isOnSale || item.product?.isPromotional;
+  }) || false;
+
+  // Points exclusion rules: cannot use/earn points if:
+  // 1. Order uses a coupon
+  // 2. Cart contains on-sale products
+  // 3. Cart contains promotional products
+  const pointsRestricted = !!selectedCoupon || hasSpecialProducts;
   const createOrderMutation = trpc.orders.create.useMutation({
     onSuccess: (data) => {
       toast.success(t("checkout.orderSuccess"));
@@ -61,9 +72,16 @@ export default function Checkout() {
 
   const afterDiscount = subtotal - discount;
   const withDelivery = afterDiscount + deliveryFee;
-  const canUsePoints = (user?.pointsBalance || 0) >= withDelivery;
+  const canUsePoints = !pointsRestricted && (user?.pointsBalance || 0) >= withDelivery;
   const pointsToUse = usePoints && canUsePoints ? Math.ceil(withDelivery) : 0;
   const totalAmount = usePoints && canUsePoints ? 0 : withDelivery;
+
+  // Auto-disable points if restricted
+  useEffect(() => {
+    if (pointsRestricted && usePoints) {
+      setUsePoints(false);
+    }
+  }, [pointsRestricted, usePoints]);
 
   const handlePlaceOrder = () => {
     createOrderMutation.mutate({
@@ -165,9 +183,35 @@ export default function Checkout() {
             <Switch
               checked={usePoints}
               onCheckedChange={setUsePoints}
-              disabled={!canUsePoints}
+              disabled={!canUsePoints || pointsRestricted}
             />
           </div>
+          
+          {/* Points Restriction Warning */}
+          {pointsRestricted && (
+            <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <p className="text-sm text-amber-800">
+                ⚠️ {t("checkout.pointsRestricted")}
+              </p>
+              <p className="text-xs text-amber-600 mt-1">
+                {selectedCoupon && t("checkout.pointsRestrictedCoupon")}
+                {hasSpecialProducts && t("checkout.pointsRestrictedSale")}
+              </p>
+            </div>
+          )}
+          
+          {/* Expected Points Preview */}
+          {!pointsRestricted && !usePoints && (
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-sm text-green-800">
+                💰 {t("checkout.expectedPoints")}: {Math.floor(withDelivery * 0.10)} {t("checkout.pointsUnit")}
+              </p>
+              <p className="text-xs text-green-600 mt-1">
+                {t("checkout.tierBonus")}: {user?.tier?.toUpperCase() || "BRONZE"}
+              </p>
+            </div>
+          )}
+          
           {!canUsePoints && usePoints && (
             <p className="text-xs text-red-500 mt-2">{t("checkout.insufficientPoints")}</p>
           )}

@@ -10,6 +10,8 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  tier: mysqlEnum("tier", ["bronze", "silver", "gold", "platinum"]).default("bronze").notNull(),
+  cumulativeSpent: decimal("cumulativeSpent", { precision: 10, scale: 2 }).default("0.00").notNull(),
   pointsBalance: int("pointsBalance").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -42,6 +44,9 @@ export const products = mysqlTable("products", {
   descriptions: json("descriptions").$type<{ zh: string; en: string; ru: string }>().notNull(),
   imageUrl: varchar("imageUrl", { length: 500 }),
   stockType: mysqlEnum("stockType", ["INSTANT", "PHYSICAL"]).default("INSTANT").notNull(),
+  inventory: int("inventory").default(0).notNull(),
+  isOnSale: boolean("isOnSale").default(false).notNull(),
+  isPromotional: boolean("isPromotional").default(false).notNull(),
   defaultTemperature: mysqlEnum("defaultTemperature", ["Cold", "Hot"]).default("Cold").notNull(),
   displayOrder: int("displayOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -117,6 +122,7 @@ export const orders = mysqlTable("orders", {
   paymentGatewayTxId: varchar("paymentGatewayTxId", { length: 255 }),
   iikoOrderId: varchar("iikoOrderId", { length: 255 }),
   deliveryMethod: mysqlEnum("deliveryMethod", ["pickup", "delivery"]).default("pickup").notNull(),
+  deliveryAddressId: int("deliveryAddressId").references(() => userAddresses.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -186,8 +192,10 @@ export type InsertAppSetting = typeof appSettings.$inferInsert;
 export const userAddresses = mysqlTable("userAddresses", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  recipientName: varchar("recipientName", { length: 100 }).notNull(),
   label: varchar("label", { length: 100 }), // Home, Work, etc.
   fullAddress: text("fullAddress").notNull(),
+  postalCode: varchar("postalCode", { length: 20 }),
   phoneNumber: varchar("phoneNumber", { length: 20 }).notNull(),
   isDefault: boolean("isDefault").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

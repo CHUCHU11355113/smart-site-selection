@@ -6,6 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import * as cart from "./redis";
 import * as adapters from "./adapters";
+import * as pointsEngine from "./pointsEngine";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") {
@@ -151,6 +152,7 @@ export const appRouter = router({
         z.object({
           prefixId: z.enum(["T", "P", "K", "M"]),
           deliveryMethod: z.enum(["pickup", "delivery"]),
+          deliveryAddressId: z.number().optional(),
           couponId: z.number().optional(),
           usePoints: z.boolean().default(false),
         })
@@ -162,9 +164,10 @@ export const appRouter = router({
           throw new Error("Cart is empty");
         }
 
-        // Calculate total amount
+        // Calculate total amount and check for exclusion flags
         let totalAmount = 0;
         const orderItemsData = [];
+        const productFlags: Array<{ isOnSale: boolean; isPromotional: boolean }> = [];
 
         for (const item of cartItems) {
           const product = await db.getProductById(item.productId);
@@ -173,6 +176,12 @@ export const appRouter = router({
           if (!product || !size) {
             throw new Error("Invalid product or size");
           }
+
+          // Track product flags for points exclusion rules
+          productFlags.push({
+            isOnSale: product.isOnSale || false,
+            isPromotional: product.isPromotional || false,
+          });
 
           let itemPrice = parseFloat(size.price);
           
@@ -214,11 +223,21 @@ export const appRouter = router({
           }
         }
 
-        // Apply points redemption (full payment only)
+        // Check points exclusion rules
+        const exclusionFlags = pointsEngine.calculateOrderExclusionFlags(
+          !!input.couponId,
+          productFlags
+        );
+
+        // Apply points redemption (full payment only) - only if allowed
         let pointsUsed = 0;
         const user = await db.getUserById(ctx.user.id);
-        if (input.usePoints && user && user.pointsBalance >= totalAmount - discountAmount) {
-          pointsUsed = Math.ceil(totalAmount - discountAmount);
+        if (!user) throw new Error("User not found");
+
+        const afterDiscount = totalAmount - discountAmount;
+        
+        if (input.usePoints && exclusionFlags.canUsePoints && user.pointsBalance >= afterDiscount) {
+          pointsUsed = Math.ceil(afterDiscount);
           totalAmount = 0;
         } else {
           totalAmount -= discountAmount;
@@ -227,6 +246,11 @@ export const appRouter = router({
         // Generate daily sequence
         const sequence = await db.getDailyOrderSequence(input.prefixId);
         const dailySequenceId = sequence.toString().padStart(3, "0");
+
+        // Validate delivery address if delivery method is selected
+        if (input.deliveryMethod === "delivery" && !input.deliveryAddressId) {
+          throw new Error("Delivery address is required for delivery orders");
+        }
 
         // Step 1: Create order
         const orderId = await db.createOrder({
@@ -237,6 +261,7 @@ export const appRouter = router({
           discountAmount: discountAmount.toFixed(2),
           pointsUsed,
           deliveryMethod: input.deliveryMethod,
+          deliveryAddressId: input.deliveryAddressId,
         });
 
         // Step 2: Pre-authorize payment (if not using full points)
@@ -298,6 +323,41 @@ export const appRouter = router({
           // Mark coupon as used
           if (input.couponId) {
             await db.useCoupon(ctx.user.id, input.couponId);
+          }
+
+          // Calculate actual paid amount (for tier upgrade and points earning)
+          const actualPaidAmount = totalAmount; // Amount paid after all discounts
+
+          // Update cumulative spent (for tier upgrade calculation)
+          if (actualPaidAmount > 0) {
+            await db.updateUserCumulativeSpent(ctx.user.id, actualPaidAmount);
+            
+            // Check and update tier if needed
+            const updatedUser = await db.getUserById(ctx.user.id);
+            if (updatedUser) {
+              const newCumulativeSpent = parseFloat(updatedUser.cumulativeSpent.toString()) + actualPaidAmount;
+              const newTier = pointsEngine.calculateUserTier(newCumulativeSpent);
+              
+              if (newTier !== updatedUser.tier) {
+                await db.updateUserTier(ctx.user.id, newTier);
+              }
+            }
+          }
+
+          // Award points if order qualifies (exclusion rules apply)
+          if (exclusionFlags.canEarnPoints && actualPaidAmount > 0) {
+            // TODO: Get points earning ratio from app settings (default to 10)
+            const pointsEarningRatio = 10; // 1 point per 10 rubles
+            const pointsToEarn = pointsEngine.calculatePointsToEarn(
+              actualPaidAmount,
+              user.tier,
+              pointsEarningRatio,
+              !exclusionFlags.canEarnPoints
+            );
+            
+            if (pointsToEarn > 0) {
+              await db.updateUserPoints(ctx.user.id, pointsToEarn);
+            }
           }
           
           // Clear cart
@@ -452,6 +512,46 @@ export const appRouter = router({
     addresses: protectedProcedure.query(async ({ ctx }) => {
       return await db.getUserAddresses(ctx.user.id);
     }),
+    
+    createAddress: protectedProcedure
+      .input(z.object({
+        recipientName: z.string(),
+        label: z.string().optional(),
+        fullAddress: z.string(),
+        postalCode: z.string().optional(),
+        phoneNumber: z.string(),
+        isDefault: z.boolean().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const addressId = await db.createUserAddress({
+          userId: ctx.user.id,
+          ...input,
+        });
+        return { success: true, addressId };
+      }),
+    
+    updateAddress: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        recipientName: z.string().optional(),
+        label: z.string().optional(),
+        fullAddress: z.string().optional(),
+        postalCode: z.string().optional(),
+        phoneNumber: z.string().optional(),
+        isDefault: z.boolean().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { id, ...data } = input;
+        await db.updateUserAddress(id, ctx.user.id, data);
+        return { success: true };
+      }),
+    
+    deleteAddress: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        await db.deleteUserAddress(input.id, ctx.user.id);
+        return { success: true };
+      }),
   }),
 });
 
