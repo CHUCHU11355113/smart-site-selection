@@ -195,6 +195,7 @@ function ProductModal({
   const [selectedSugar, setSelectedSugar] = useState<string>("");
   const [selectedToppings, setSelectedToppings] = useState<number[]>([]);
   const [quantity, setQuantity] = useState(0);
+  const [initialPrice, setInitialPrice] = useState(0);
 
   // Hooks must be called before any conditional returns
   const { data: cart } = trpc.cart.get.useQuery();
@@ -227,18 +228,26 @@ function ProductModal({
   const unitPrice = basePrice + toppingsPrice;
   const totalPrice = unitPrice * (cartQuantity || 1);
 
+  // Track initial price when modal opens or product changes
+  useEffect(() => {
+    if (product && open) {
+      // Calculate initial total price for this product in cart
+      const initialTotal = cartQuantity > 0 ? unitPrice * cartQuantity : 0;
+      setInitialPrice(initialTotal);
+    }
+  }, [product, open]);
+
   // Notify parent component of price changes (MUST be before conditional return)
   useEffect(() => {
     if (onPriceChange && selectedSize && product) {
-      // Only report price if product is not yet in cart (cartQuantity === 0)
-      // If already in cart, the price is already included in cartTotal
-      if (cartQuantity === 0) {
-        onPriceChange(unitPrice);
-      } else {
-        onPriceChange(0);
-      }
+      // Calculate current total price
+      const currentTotal = unitPrice * (cartQuantity || 1);
+      // Report the delta: new price - initial price
+      // This way cartTotal + modalPreviewPrice = correct real-time total
+      const priceDelta = currentTotal - initialPrice;
+      onPriceChange(priceDelta);
     }
-  }, [unitPrice, cartQuantity, selectedSize, onPriceChange, product]);
+  }, [unitPrice, cartQuantity, selectedSize, onPriceChange, product, initialPrice]);
 
   if (!product) return null;
 
@@ -271,7 +280,7 @@ function ProductModal({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="w-[92%] max-w-md h-[65vh] overflow-hidden p-0 rounded-3xl shadow-2xl">
         <DialogHeader className="px-6 pt-6 pb-3">
           <DialogTitle>
             {ml(product.names)}
@@ -472,15 +481,19 @@ function ProductModal({
             </div>
           </div>
 
-          {/* Centered Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute -top-12 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm border border-gray-300 flex items-center justify-center hover:bg-white transition-colors shadow-lg"
-          >
-            <X className="w-5 h-5 text-gray-600" />
-          </button>
+
         </div>
       </DialogContent>
+      
+      {/* Floating Close Button (outside modal, in gap between modal and cart bar) */}
+      {open && (
+        <button
+          onClick={onClose}
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm border-2 border-gray-300 flex items-center justify-center hover:bg-white transition-all shadow-2xl z-50"
+        >
+          <X className="w-6 h-6 text-gray-600" />
+        </button>
+      )}
     </Dialog>
   );
 }

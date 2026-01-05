@@ -294,3 +294,27 @@
 - [x] Test: select size in modal → see background cart price update in real-time
 - [x] Test: click + in modal → see background cart price flash and update
 - [x] Test: add to cart → modal stays open, button switches to quantity controls
+
+## CRITICAL: PRODUCTMODAL INTERACTION FIXES
+- [x] Disable ProductModal scrolling: remove overflow-y-auto, make it fixed height card
+- [x] Lock ProductModal position: move up to top of screen, leave space at bottom
+- [x] Fix minus button price sync: clicking - must update background cart total
+- [x] Fix price calculation logic: always report current price, not 0 when in cart
+- [x] Reposition close button: move X button to floating position below modal
+- [x] Ensure close button doesn't block background cart bar
+- [x] Make modal compact: all options visible without scrolling
+- [x] Test: click - in modal → see background ¥226.00 decrease in real-time
+- [x] Test: click + in modal → see background price increase in real-time
+- [x] Verify: modal doesn't scroll, position locked, close button floating
+
+## PRODUCTMODAL UI REFINEMENT (MEITUAN CARD STYLE)
+- [x] Reduce modal width to 92-94% of screen width (not full width)
+- [x] Add large border radius (24-32px) for floating card effect
+- [x] Ensure horizontal centering with left/right margins
+- [x] Add shadow for elevated floating effect
+- [x] Fix price sync logic: report price delta when product in cart
+- [x] Calculate: newPrice - oldPrice, not just newPrice
+- [x] Ensure background cart bar always visible and updates in real-time
+- [x] Position close button in gap between modal and cart bar
+- [x] Test: click - → background ¥226 decreases immediately
+- [x] Test: click + → background ¥226 increases immediately
